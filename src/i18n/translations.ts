@@ -287,7 +287,7 @@ export const translations: Translations = {
           "hint": "Click the cloud to trigger a shock."
         },
         "sim": {
-          "drag": "Drag the triangle up or down to change the distortion."
+          "drag": "Drag the chart up or down to change the distortion."
         },
         "ven": {
           "latency": "Latency",
@@ -606,7 +606,7 @@ export const translations: Translations = {
           "hint": "Click the cloud to trigger a shock."
         },
         "sim": {
-          "drag": "Drag the triangle up or down to change the distortion."
+          "drag": "Drag the chart up or down to change the distortion."
         },
         "ven": {
           "latency": "Latency",
@@ -926,7 +926,7 @@ export const translations: Translations = {
           "hint": "Clique na nuvem para provocar um choque."
         },
         "sim": {
-          "drag": "Arraste o triângulo para cima ou para baixo para mudar a distorção."
+          "drag": "Arraste o gráfico para cima ou para baixo para mudar a distorção."
         },
         "ven": {
           "latency": "Latência",
@@ -1245,7 +1245,7 @@ export const translations: Translations = {
           "hint": "Haz clic en la nube para provocar un choque."
         },
         "sim": {
-          "drag": "Arrastra el triángulo hacia arriba o hacia abajo para cambiar la distorsión."
+          "drag": "Arrastra el gráfico hacia arriba o hacia abajo para cambiar la distorsión."
         },
         "ven": {
           "latency": "Latencia",
@@ -1564,7 +1564,7 @@ export const translations: Translations = {
           "hint": "Cliquez sur le nuage pour provoquer un choc."
         },
         "sim": {
-          "drag": "Faites glisser le triangle vers le haut ou le bas pour changer la distorsion."
+          "drag": "Faites glisser le graphique vers le haut ou le bas pour changer la distorsion."
         },
         "ven": {
           "latency": "Latence",
@@ -1883,7 +1883,7 @@ export const translations: Translations = {
           "hint": "Klicken Sie auf die Wolke, um einen Schock auszulösen."
         },
         "sim": {
-          "drag": "Ziehen Sie das Dreieck nach oben oder unten, um die Verzerrung zu ändern."
+          "drag": "Ziehen Sie das Diagramm nach oben oder unten, um die Verzerrung zu ändern."
         },
         "ven": {
           "latency": "Latenz",

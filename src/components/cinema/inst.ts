@@ -238,3 +238,163 @@ export const disposeGroup = (g: THREE.Object3D) => {
 // Number formatting shared by 3D labels: the page's locale, fixed decimals.
 export const fmt = (locale: string, v: number, d = 2) =>
   v.toLocaleString(locale, { maximumFractionDigits: d, minimumFractionDigits: d });
+
+// A flat ribbon along a path in the instrument's XY plane, drawn by a shader with an antialiased core and a soft
+// glow, so curves stay smooth without MSAA. Fill it point by point with put(), then commit(count).
+const RIB_VS = /* glsl */ `
+  attribute float a_v;
+  attribute float a_a;
+  attribute vec3 a_col;
+  varying float v_v;
+  varying float v_a;
+  varying vec3 v_col;
+  void main() {
+    v_v = a_v;
+    v_a = a_a;
+    v_col = a_col;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const RIB_FS = /* glsl */ `
+  uniform float u_on;
+  uniform float u_core;
+  varying float v_v;
+  varying float v_a;
+  varying vec3 v_col;
+  void main() {
+    float d = abs(v_v);
+    float aa = fwidth(v_v) * 1.2;
+    float core = 1.0 - smoothstep(u_core - aa, u_core + aa, d);
+    float halo = exp(-d * d * 5.0) * 0.4 * (1.0 - smoothstep(0.7, 1.0, d));
+    gl_FragColor = vec4(v_col * (1.0 + core * 0.35), (core + halo) * v_a * u_on);
+  }
+`;
+export const ribbon = (n: number, core = 0.3) => {
+  const pos = new Float32Array(n * 2 * 3);
+  const col = new Float32Array(n * 2 * 3);
+  const vv = new Float32Array(n * 2);
+  const aa = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    vv[i * 2] = -1;
+    vv[i * 2 + 1] = 1;
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const a = i * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  const attr = (a: Float32Array, k: number) => new THREE.BufferAttribute(a, k).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position', attr(pos, 3));
+  geo.setAttribute('a_col', attr(col, 3));
+  geo.setAttribute('a_v', new THREE.BufferAttribute(vv, 1));
+  geo.setAttribute('a_a', attr(aa, 1));
+  geo.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: RIB_VS,
+    fragmentShader: RIB_FS,
+    uniforms: { u_on: { value: 1 }, u_core: { value: core } },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  const pts: THREE.Vector3[] = Array.from({ length: n }, () => new THREE.Vector3());
+  const ws = new Float32Array(n);
+  const side = new THREE.Vector3();
+  const tan = new THREE.Vector3();
+  return {
+    mesh,
+    mat,
+    // point i of the path, its half-width, opacity and color
+    put(i: number, p: THREE.Vector3, w: number, a: number, c: THREE.Color) {
+      pts[i].copy(p);
+      ws[i] = w;
+      aa[i * 2] = aa[i * 2 + 1] = a;
+      for (let s = 0; s < 2; s++) {
+        col[(i * 2 + s) * 3] = c.r;
+        col[(i * 2 + s) * 3 + 1] = c.g;
+        col[(i * 2 + s) * 3 + 2] = c.b;
+      }
+    },
+    commit(count = n) {
+      for (let i = 0; i < count; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[Math.min(count - 1, i + 1)];
+        tan.subVectors(p1, p0);
+        side.set(-tan.y, tan.x, 0);
+        if (side.lengthSq() < 1e-12) side.set(0, 1, 0);
+        side.normalize().multiplyScalar(ws[i]);
+        const p = pts[i];
+        pos.set([p.x - side.x, p.y - side.y, p.z, p.x + side.x, p.y + side.y, p.z], i * 6);
+      }
+      geo.setDrawRange(0, Math.max(0, count - 1) * 6);
+      (['position', 'a_col', 'a_a'] as const).forEach((k) => (geo.getAttribute(k).needsUpdate = true));
+    },
+  };
+};
+
+// A ring drawn by a shader on a square: antialiased at any size, with an optional arc, tick marks and glow.
+const RING_FS = /* glsl */ `
+  uniform vec3 u_col;
+  uniform float u_on;
+  uniform float u_alpha;
+  uniform float u_r;
+  uniform float u_w;
+  uniform float u_arc;
+  uniform float u_rot;
+  uniform float u_ticks;
+  uniform float u_glow;
+  varying vec2 v_uv;
+  void main() {
+    vec2 q = v_uv * 2.0 - 1.0;
+    float r = length(q);
+    float aa = fwidth(r) * 1.2;
+    float band = 1.0 - smoothstep(u_w - aa, u_w + aa, abs(r - u_r));
+    float ang = fract((u_rot - atan(q.y, q.x)) / 6.2831853 + 1.0); // clockwise from u_rot
+    float fa = fwidth(ang) * 1.5;
+    float arc = u_arc >= 1.0 ? 1.0 : 1.0 - smoothstep(u_arc - fa, u_arc + fa, ang);
+    float tk = 1.0;
+    if (u_ticks > 0.0) {
+      float f = fract(ang * u_ticks);
+      float ft = fwidth(ang * u_ticks) * 1.2;
+      tk = smoothstep(0.0, ft, f) * (1.0 - smoothstep(0.55 - ft, 0.55, f));
+    }
+    float g = exp(-pow((r - u_r) / max(u_w * 2.5, 0.001), 2.0)) * u_glow;
+    float a = (band * tk + g) * arc * (1.0 - smoothstep(0.96, 1.0, r));
+    gl_FragColor = vec4(u_col, a * u_alpha * u_on);
+  }
+`;
+const RING_VS = /* glsl */ `
+  varying vec2 v_uv;
+  void main() {
+    v_uv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+// size: the square's side in local units; r and w are fractions of its half-side
+export const sdfRing = (size: number, color: THREE.Color, o: { r?: number; w?: number; alpha?: number; ticks?: number; glow?: number; arc?: number } = {}) => {
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: RING_VS,
+    fragmentShader: RING_FS,
+    uniforms: {
+      u_col: { value: color.clone() },
+      u_on: { value: 1 },
+      u_alpha: { value: o.alpha ?? 1 },
+      u_r: { value: o.r ?? 0.8 },
+      u_w: { value: o.w ?? 0.02 },
+      u_arc: { value: o.arc ?? 1 },
+      u_rot: { value: 0 },
+      u_ticks: { value: o.ticks ?? 0 },
+      u_glow: { value: o.glow ?? 0.25 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  return { mesh, mat, u: mat.uniforms };
+};

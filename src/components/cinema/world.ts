@@ -9,6 +9,7 @@ import { Instrument, Readout } from './inst';
 import { makeMarketMaker } from './mm';
 import { makeArbitrage } from './arb';
 import { makeTriangle } from './tri';
+import { makeWaterfall } from './waterfall';
 import { makeRegime } from './regime';
 import { makeGlobe } from './globe';
 
@@ -124,18 +125,18 @@ export const createWorld = (o: WorldOpts): World => {
   const inst: Record<number, Instrument> = {
     2: makeMarketMaker(px, dpr),
     3: makeArbitrage(),
-    4: makeTriangle({ auto: true, px, dpr, locale: o.locale }),
+    4: makeTriangle({ px, dpr, locale: o.locale }),
     5: makeRegime(px, dpr),
-    6: makeTriangle({ auto: false, px, dpr, locale: o.locale }),
+    6: makeWaterfall({ px, dpr, locale: o.locale }),
     7: makeGlobe(px, dpr, small),
   };
   // the angle each instrument is seen from: the canyon from above, the books from the side, and so on
   const TILT: Record<number, THREE.Euler> = {
     2: new THREE.Euler(-0.95, -0.38, 0, 'YXZ'),
     3: new THREE.Euler(-0.16, -0.5, 0, 'YXZ'),
-    4: new THREE.Euler(-0.12, 0.18, 0, 'YXZ'),
+    4: new THREE.Euler(0, 0, 0, 'YXZ'),
     5: new THREE.Euler(0.22, -0.55, 0, 'YXZ'),
-    6: new THREE.Euler(-0.12, -0.2, 0, 'YXZ'),
+    6: new THREE.Euler(-0.1, -0.14, 0, 'YXZ'),
     7: new THREE.Euler(0, 0, 0, 'YXZ'),
   };
   const instYaw: Record<number, number> = {};

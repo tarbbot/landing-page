@@ -110,7 +110,7 @@ const Cinema: React.FC = () => {
     setSim((p) => ({ ...p, [k]: v }));
     world.current?.setParam(6, k, v);
   };
-  // the triangle can be dragged in 3D: its gap is the one that counts
+  // the waterfall can be dragged in 3D: its gap is the one that counts
   const simGap = reads[6] && typeof reads[6].gap === 'number' ? (reads[6].gap as number) : sim.gap;
   const simM = cycleMath(sim.notional, simGap, sim.fee);
   const simNet = simM.net;
@@ -548,7 +548,7 @@ const Cinema: React.FC = () => {
       );
     }),
 
-    // 6 simulator: the controls on the left, the triangle on the right, which the reader can also drag
+    // 6 simulator: the controls on the left, the cycle's waterfall on the right, which the reader can also drag
     <div className="cp cp-lab cp-simlab" key="simulator">
       <div className="cp-strat-text">
         <header className="sec-head cp-head">

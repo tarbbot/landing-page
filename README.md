@@ -84,10 +84,11 @@ landing-page/
         blackhole.ts       horizonte, disco de acreção, anel de fótons
         props.ts           velas descendo, estrelas, túnel de esporos, núcleo do anel
         glyphs.ts          amostragem do Z (wordmark e logo)
-        inst.ts            base dos instrumentos 3D: interface, rótulos, pontos, linhas, fade
+        inst.ts            base dos instrumentos 3D: interface, rótulos, pontos, linhas, faixas e anéis suavizados, fade
         mm.ts              market making: cânion de liquidez (livro de ofertas no tempo)
         arb.ts             arbitragem simples: dois livros frente a frente, latência
-        tri.ts             arbitragem triangular e simulador: triângulo USDT, BTC, ETH
+        tri.ts             arbitragem triangular: triângulo USDT, BTC, ETH e a conta cycleMath
+        waterfall.ts       simulador: cascata 3D do ciclo em bps
         regime.ts          modelos adaptativos: espaço de regimes e superfície de decisão
         globe.ts           exchanges: globo de pontos com tráfego de ordens
         cinema.css         layout dos painéis, HUD, flash, faixas de cinema, mobile
@@ -126,7 +127,7 @@ A página não desce: o visitante fica dentro de uma cena 3D e cada gesto leva a
 | 0 | `top` | Galáxia em espiral girando, velas caindo ao fundo, painel ZNIT.CORE. Arrastar gira a galáxia; algumas partículas desenham o logo do header |
 | 1 | `manifesto` | Buraco negro com lente gravitacional; as partículas espiralam e são engolidas; o manifesto acende palavra por palavra; clicar alimenta o buraco |
 | 2 a 5 | `strategies`, `strategy-2`, `strategy-3`, `strategy-4` | A câmera atravessa o horizonte (clarão e túnel de esporos) e chega a um anel: gira 90° por estratégia, com colunas de velas descendo. Cada estratégia tem um instrumento 3D ao lado do texto (veja abaixo) |
-| 6, 7 | `simulator`, `venues` | A câmera sobe para um deck e desliza lateralmente entre os dois: o triângulo controlável e o globo das exchanges |
+| 6, 7 | `simulator`, `venues` | A câmera sobe para um deck e desliza lateralmente entre os dois: a cascata do ciclo e o globo das exchanges |
 | 8 | `process` | Uma luz percorre as quatro etapas, que acendem em ordem |
 | 9 | `why` | Seis motivos entram em cascata |
 | 10 | `start` | As partículas preenchem um Z 3D de baixo para cima; arrastar gira o Z |
@@ -165,12 +166,12 @@ Os capítulos 2 a 7 têm um painel com o texto e um console ao vivo à esquerda 
 | --- | --- | --- | --- |
 | Market making | `mm.ts` | Livro de ofertas no tempo como relevo de calor (preço, tempo, tamanho), preço médio, cotações de compra e venda do bot, faíscas em cada execução, escada do livro atual | Spread cotado: menor executa mais, ganha menos por execução e sofre mais com saltos |
 | Arbitragem simples | `arb.ts` | Dois livros (A e B) no mesmo eixo de preço, faixa de custo das taxas, diferença atual, feixes das duas pernas, histórico da diferença em profundidade | Latência: a diferença fecha sozinha, então um bot lento chega tarde |
-| Arbitragem triangular | `tri.ts` (`auto`) | USDT, BTC e ETH no espaço, um pacote de capital percorrendo o ciclo, mordidas das taxas, última aresta curvada pela distorção, resultado no centro | Roda cenários sozinho |
+| Arbitragem triangular | `tri.ts` | USDT, BTC e ETH num triângulo equilátero, um pacote de capital com rastro percorrendo o ciclo, onda de choque e mordida da taxa a cada chegada, aresta de fechamento mais larga com a distorção, anel central que se completa e mostra o resultado | Roda cenários sozinho |
 | Modelos adaptativos | `regime.ts` | Leituras de mercado agrupadas em regimes (lateral, tendência, volátil), sonda do estado atual, superfície de decisão, parâmetros do bot | Botão ou clique injeta um choque de volatilidade |
-| Simulador | `tri.ts` | O mesmo triângulo, controlado; a conta é a mesma de `cycleMath` | Capital, distorção e taxa no console; arrastar o triângulo na vertical muda a distorção |
+| Simulador | `waterfall.ts` | Cascata 3D do ciclo em bps: as três taxas descem, a distorção sobe e a última coluna é o líquido contra a linha do zero; a conta é a mesma de `cycleMath` | Capital, distorção e taxa no console; arrastar o gráfico na vertical muda a distorção |
 | Exchanges | `globe.ts` | Globo de pontos (continentes por polígonos aproximados), cinco exchanges, núcleo Znit em órbita, arcos de ordens por estratégia. Posições ilustrativas | Arrastar gira o globo; clicar numa exchange (no globo ou na lista) vira o globo para ela; filtro por estratégia |
 
-Cada instrumento implementa `Instrument` (`inst.ts`): `update(dt, time, act, camera)`, onde `act` (0 a 1) é a proximidade da câmera, e opcionalmente `set`, `drag`, `tap` e `hover`. Em `world.ts`, um controle do painel chama `world.setParam(capítulo, chave, valor)`, e algumas vezes por segundo `onReadout` entrega ao `Cinema.tsx` os números do instrumento atual. Arrastar inclina os instrumentos, que voltam sozinhos (o globo gira em vez disso). Fora do alcance da câmera eles não simulam nem desenham.
+Cada instrumento implementa `Instrument` (`inst.ts`): `update(dt, time, act, camera)`, onde `act` (0 a 1) é a proximidade da câmera, e opcionalmente `set`, `drag`, `tap` e `hover`. Em `world.ts`, um controle do painel chama `world.setParam(capítulo, chave, valor)`, e algumas vezes por segundo `onReadout` entrega ao `Cinema.tsx` os números do instrumento atual. Arrastar inclina os instrumentos, que voltam sozinhos (o globo gira em vez disso). Fora do alcance da câmera eles não simulam nem desenham. O renderizador roda sem MSAA, então linhas e anéis usam `ribbon()` e `sdfRing()` de `inst.ts`, que suavizam a borda no shader; `THREE.Line` de 1 px fica serrilhado.
 
 Para trocar o instrumento de um capítulo: crie o módulo com a interface `Instrument`, registre-o em `inst` e o ângulo em `TILT` de `world.ts`, e o console no painel correspondente de `Cinema.tsx`. Palavras para o leitor ficam no DOM; em 3D, só números e tickers.
 
