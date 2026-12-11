@@ -69,7 +69,13 @@ void main() {
   // the header logo: the smallest particles draw the mark while the page sits at the top
   float isL = step(a_seed.z, 0.07);
   float ql = smoothstep(0.0, 1.0, clamp(u_l * 1.7 - a_seed.x * 0.7, 0.0, 1.0)) * isL;
-  vec3 lp = u_lc + u_lm * vec3(a_l * u_ls, 0.0);
+  // the mark breathes: every point jitters a little, and some of them drift off as spores and come back
+  vec2 jit = vec2(sin(u_time * 1.3 + a_seed.x * TAU), cos(u_time * 1.1 + a_seed.y * TAU)) * 0.035;
+  float isSp = step(fract(a_seed.w * 13.7), 0.2);
+  float spT = fract(u_time * (0.18 + 0.14 * a_seed.x) + a_seed.y);
+  float spA = a_seed.z * 97.0 + a_seed.w * TAU;
+  vec2 spore = vec2(cos(spA), sin(spA)) * (0.15 + 1.1 * spT) + vec2(0.0, 0.35 * spT * spT);
+  vec3 lp = u_lc + u_lm * vec3((a_l + jit + spore * isSp) * u_ls, 0.0);
   p = mix(p, arcTo(p, lp, ql, (a_seed.w - 0.5) * 0.4), step(0.0001, ql));
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -94,7 +100,7 @@ void main() {
   ndc += push / vec2(u_aspect, 1.0);
 
   gl_Position = vec4(ndc * clip.w, clip.z, clip.w);
-  float size = (2.0 + 3.4 * a_seed.z * a_seed.z) * mix(1.0, 0.75, ql) * mix(1.0, 1.9, qz) * mix(1.0, 0.5, qf);
+  float size = (2.0 + 3.4 * a_seed.z * a_seed.z) * mix(1.0, 0.9, ql) * mix(1.0, 1.9, qz) * mix(1.0, 0.5, qf);
   gl_PointSize = clamp(u_dpr * size * 1.35 * u_px / max(depth, 1.0) * (1.0 + 0.6 * f) * mix(0.45, 1.0, vis), 0.0, 26.0 * u_dpr);
 
   vec3 cy = vec3(0.13, 0.9, 1.0);
@@ -105,9 +111,11 @@ void main() {
   col = mix(col, lm, step(0.965, a_seed.w));
   col = mix(col, vec3(1.0), (1.0 - r) * 0.5 * (1.0 - qe));
   col = mix(col, u_tint, 0.18);
-  float gt = clamp(0.5 + 0.35 * (a_l.x - a_l.y), 0.0, 1.0);
-  vec3 lcol = gt < 0.55 ? mix(cy, vi, gt / 0.55) : mix(vi, mg, (gt - 0.55) / 0.45);
-  col = mix(col, lcol * 1.15, ql * 0.9);
+  // the header logo glows violet to pink like the Z at the end; dim per point, since the small mark packs its
+  // points so densely that brighter ones add up to white
+  float gt = clamp(0.5 + 0.3 * (a_l.x - a_l.y), 0.0, 1.0);
+  vec3 lcol = mix(vi, mg, smoothstep(0.2, 0.8, gt));
+  col = mix(col, lcol * 0.4, ql);
   float zt = clamp(0.5 + 0.3 * (a_z.x - a_z.y), 0.0, 1.0);
   vec3 zcol = zt < 0.55 ? mix(cy, vi, zt / 0.55) : mix(vi, mg, (zt - 0.55) / 0.45);
   col = mix(col, zcol * 1.6, qz * 0.9);
@@ -116,7 +124,8 @@ void main() {
   float tw = 0.35 + 0.65 * (0.5 + 0.5 * sin(u_time * (1.0 + 3.0 * a_seed.x) + a_seed.y * TAU));
   // fade what comes too close to the lens, so nothing fills the screen as the camera flies through
   float nearFade = smoothstep(u_near * 0.15, u_near, depth);
-  v_a = mix(tw, 1.0, qz * 0.5) * mix(1.0, 0.85, qe) * vis * nearFade;
+  float spFade = mix(1.0, sin(spT * PI) * (1.0 - spT), isSp);
+  v_a = mix(mix(tw, 1.0, qz * 0.5), mix(tw, 1.0, 0.55) * spFade, ql) * mix(1.0, 0.85, qe) * mix(vis, 1.0, ql) * mix(nearFade, 1.0, ql);
 }
 `;
 

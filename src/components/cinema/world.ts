@@ -332,7 +332,7 @@ export const createWorld = (o: WorldOpts): World => {
     const zq = sstep(9.15, 10, P);
     const lT = logo.ok && !calm ? 1 - sstep(0.04, 0.32, Math.abs(P)) : 0;
     lf += (lT - lf) * (calm ? 1 : 1 - Math.pow(lT < lf ? 0.02 : 0.2, dt));
-    const op = Math.round((1 - 0.88 * sstep(0.35, 1, lf)) * 50) / 50;
+    const op = Math.round((1 - sstep(0.35, 1, lf)) * 50) / 50;
     if (logoEl && op !== logoOp) {
       logoOp = op;
       logoEl.style.opacity = op === 1 ? '' : String(op);
