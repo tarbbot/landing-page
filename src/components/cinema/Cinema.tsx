@@ -287,7 +287,9 @@ const Cinema: React.FC = () => {
     let last = 0;
     let locked = false;
     let lockedAt = 0;
-    let lastMag = 0;
+    let lockedDir = 0;
+    let mags: number[] = []; // the last 10 event magnitudes of the current gesture
+    const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
@@ -295,18 +297,31 @@ const Cinema: React.FC = () => {
       e.preventDefault();
       const now = performance.now();
       const mag = Math.abs(dy);
-      // a pause, or a fresh push stronger than the fading inertia, starts a new gesture
-      if (now - last > 170 || (locked && now - lockedAt > 450 && mag > lastMag * 1.6 && mag > 12)) {
+      if (now - last > 170) {
         locked = false;
         acc = 0;
+        mags = [];
       }
       last = now;
-      lastMag = mag;
+      mags.push(mag);
+      if (mags.length > 10) mags.shift();
+      // Trackpad inertia is noisy: one event can be much bigger than the previous one. So a new push is only
+      // seen when the last 5 events are clearly stronger than the 5 before them, or when the direction flips.
+      if (locked && now - lockedAt > 450) {
+        const rising = mags.length === 10 && mean(mags.slice(5)) > mean(mags.slice(0, 5)) * 1.5 && mag > 12;
+        const reversed = Math.sign(dy) !== lockedDir && mag > 12;
+        if (rising || reversed) {
+          locked = false;
+          acc = 0;
+          mags = [mag];
+        }
+      }
       if (locked) return;
       acc += dy;
       if (Math.abs(acc) >= 28) {
         locked = true;
         lockedAt = now;
+        lockedDir = Math.sign(acc);
         step(Math.sign(acc));
         acc = 0;
       }
