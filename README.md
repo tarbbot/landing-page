@@ -1,8 +1,6 @@
 # Znit.io, Landing Page
 
-Landing page do ecossistema de bots de trading da Znit: market making, arbitragem simples e arbitragem triangular em exchanges centralizadas (Binance, OKX, Bybit, Coinbase e Bitfinex). É uma página de uma só rota por idioma, com visual cyberpunk, cenas em canvas, seções que "empilham" no scroll e conteúdo em 8 idiomas.
-
-![Hero](docs/screenshots/01-hero.jpg)
+Landing page do ecossistema de bots de trading da Znit: market making, arbitragem simples e arbitragem triangular em exchanges centralizadas (Binance, OKX, Bybit, Coinbase e Bitfinex). É uma página de uma só rota por idioma, com visual cyberpunk e conteúdo em 8 idiomas, construída como um filme 3D contínuo: cada gesto do visitante move a câmera pela cena até o próximo capítulo.
 
 Este documento serve de guia para quem vai trabalhar na página: como rodar, como o código está organizado, quais padrões seguir e como fazer as alterações mais comuns.
 
@@ -11,7 +9,7 @@ Este documento serve de guia para quem vai trabalhar na página: como rodar, com
 1. [Stack](#stack)
 2. [Como rodar](#como-rodar)
 3. [Estrutura do projeto](#estrutura-do-projeto)
-4. [Tour pela página](#tour-pela-página)
+4. [Como a landing funciona](#como-a-landing-funciona)
 5. [Versão mobile](#versão-mobile)
 6. [Sistema de design](#sistema-de-design)
 7. [Animação e performance](#animação-e-performance)
@@ -32,7 +30,7 @@ Este documento serve de guia para quem vai trabalhar na página: como rodar, com
 | Rotas | react-router-dom 7, uma rota por idioma |
 | Estilo | Tailwind 3 + CSS próprio (`landing.css`, `nav.css`, `App.css`) |
 | Fontes | Space Grotesk (títulos), Inter (texto), JetBrains Mono (dados e rótulos) |
-| Animação | Canvas 2D, CSS (`@property`, `conic-gradient`, `clip-path`) e `requestAnimationFrame`, sem biblioteca de animação |
+| 3D e animação | three.js (WebGL + `CSS3DRenderer`), shaders próprios, Canvas 2D nas cenas, CSS (`@property`, `conic-gradient`, `clip-path`), sem biblioteca de animação |
 | Auth | AWS Amplify / Cognito (somente o botão de login e o seletor de dashboards) |
 | Build | `craco build` seguido de `node scripts/seo.cjs` |
 | Deploy | Netlify (`netlify.toml`) |
@@ -68,96 +66,111 @@ landing-page/
   scripts/
     seo.cjs                pós-build: HTML por idioma, meta tags, JSON-LD, robots.txt
     shared.cjs             SITE e loader de TS usado pelo build e pelo craco
-  craco.config.js          alias @, sitemap.xml (apenas em produção)
+  craco.config.js          alias @, sitemap.xml (apenas em produção), filtro do overlay de dev
   netlify.toml             build, rotas do app (dashboard-selector, callback), 404 real e X-Robots-Tag
-  docs/screenshots/        imagens deste README
+  docs/
+    screenshots/           imagens deste README (da versão anterior da landing)
+    superpowers/specs/     especificação da landing cinematográfica
   src/
     App.tsx                BrowserRouter, navegação, rotas por idioma, login
     nav.css, App.css       barra de navegação e estilos globais
-    landing.css            TODO o estilo da landing (tokens, seções, mobile)
+    landing.css            tokens e peças visuais compartilhadas (painéis, botões, simulador, exchanges)
     components/
-      LandingPage.tsx      composição das seções e loop de scroll
-      CyberBackground.tsx  fundo fixo: malha, poço gravitacional, ticks
-      GalaxyLayer.tsx      galáxia de partículas em WebGL que acompanha o scroll
+      cinema/              a landing (um filme 3D contínuo)
+        Cinema.tsx         trilho de scroll, painéis de cada capítulo, HUD, teclado
+        world.ts           renderers WebGL e CSS3D, mola da câmera, estados do universo, interações
+        layout.ts          capítulos (STOPS), posições no mundo e caminho da câmera
+        galaxy.ts          nuvem de partículas: galáxia, espiral no buraco, esporos, Z final, logo
+        blackhole.ts       horizonte, disco de acreção, anel de fótons
+        props.ts           velas descendo, estrelas, túnel de esporos, núcleo do anel
+        glyphs.ts          amostragem do Z (wordmark e logo)
+        cinema.css         layout dos painéis, HUD, flash, faixas de cinema, mobile
+      CyberBackground.tsx  fundo de malha 2D (somente fora da landing)
       Footer.tsx, Login.tsx, DashboardSelector.tsx, LanguageSelector.tsx
       brand/ZMark.tsx      logotipo (Z)
       landing/
         HeroBot.tsx        gráfico de velas do hero (ZNIT.CORE)
-        Manifesto.tsx      texto que acende palavra por palavra
-        BlackHole.tsx      buraco negro em canvas
         Diagrams.tsx       reexporta as 4 cenas das estratégias
         MarketMakerScene.tsx, ArbitrageScene.tsx, TriangularArb.tsx, NeuralScene.tsx
         scene.tsx          casca comum das cenas (escala, pausa, movimento reduzido)
         Simulator.tsx      simulador de ciclo triangular
         Venues.tsx         cena "Onde nossos bots operam"
         fx.tsx             Scramble, Counter, useReveal, useInView, reducedMotion
+        Manifesto.tsx, BlackHole.tsx   versão 2D antiga do manifesto (sem uso)
       ui/                  componentes shadcn/Radix (usados fora da landing)
     lib/lens.ts            cometa que acompanha o mouse nos painéis
+    lib/wells.ts           massas publicadas para o fundo de malha (cometas, buraco negro 2D)
     i18n/                  translations.ts, locales.ts, LanguageContext.tsx, types.ts
     contexts/AuthProvider.tsx
 ```
 
 `graphify-out/` (grafo de conhecimento do código) é gerado localmente e está no `.gitignore`.
 
-## Tour pela página
+## Como a landing funciona
 
-A página tem sete seções, na ordem: `top`, `strategies`, `simulator`, `venues`, `process`, `why`, `start`. Elas estão em `LandingPage.tsx` (constante `SECTIONS`) e o menu e a trilha lateral usam esses ids.
+A página não desce: o visitante fica dentro de uma cena 3D e cada gesto leva a câmera ao próximo capítulo. A especificação completa está em `docs/superpowers/specs/2026-12-10-cinematic-landing-design.md`.
 
-### 1. Hero e ZNIT.CORE
+### Trilho de scroll, palco e câmera
 
-Título, descrição, botão e um painel com velas simuladas, marcas de compra e venda e curva de equity (`HeroBot.tsx`). Logo abaixo ficam os números (`Counter`) e a faixa de spreads em bps (`Tape`).
+- O documento continua rolando de verdade. `Cinema.tsx` renderiza um **trilho** com um bloco de uma tela de altura (`--stop-h`) por capítulo, cada um com o id do capítulo. O menu do topo continua usando `scrollIntoView` nesses ids.
+- Um gesto avança exatamente um capítulo: `Cinema.tsx` intercepta a roda (uma sequência de eventos com intervalos curtos, inércia do trackpad incluída, conta como um gesto), o swipe vertical e as teclas (setas, PageUp/PageDown, espaço, Home/End) e pula o scroll para o próximo bloco. O rodapé conta como uma última parada. Se a barra de rolagem deixar a página entre dois blocos, ela se acomoda no mais próximo. Painéis mais altos que a tela (celular) rolam por dentro antes de o filme avançar. Não use `scroll-snap` do CSS aqui: ele reencaixava sozinho quando algo dentro da página mudava de tamanho.
+- O **palco** (`.cine-stage`) é fixo e ocupa a tela. Nele ficam o canvas WebGL e a camada CSS3D (`CSS3DRenderer` do three.js), as duas com a mesma câmera.
+- O progresso alvo é `scrollY / --stop-h`. A câmera persegue esse alvo com uma mola criticamente amortecida (com velocidade máxima), então um salto do menu vira um voo e não um corte. Na abertura, a câmera faz um dolly até o hero.
+- O header é `position: fixed` na landing, para que o capítulo 0 comece no topo da página.
 
-### 2. Manifesto e buraco negro
+### Capítulos
 
-![Manifesto e buraco negro](docs/screenshots/02-manifesto-black-hole.jpg)
+| # | id | Plano |
+| --- | --- | --- |
+| 0 | `top` | Galáxia em espiral girando, velas caindo ao fundo, painel ZNIT.CORE. Arrastar gira a galáxia; algumas partículas desenham o logo do header |
+| 1 | `manifesto` | Buraco negro com lente gravitacional; as partículas espiralam e são engolidas; o manifesto acende palavra por palavra; clicar alimenta o buraco |
+| 2 a 5 | `strategies`, `strategy-2`, `strategy-3`, `strategy-4` | A câmera atravessa o horizonte (clarão e túnel de esporos) e chega a um anel: gira 90° por estratégia em volta de um núcleo, com colunas de velas descendo |
+| 6, 7 | `simulator`, `venues` | A câmera sobe para um deck e desliza lateralmente entre os dois |
+| 8 | `process` | Uma luz percorre as quatro etapas, que acendem em ordem |
+| 9 | `why` | Seis motivos entram em cascata |
+| 10 | `start` | As partículas preenchem um Z 3D de baixo para cima; arrastar gira o Z |
 
-Seção fixada (sticky) em que o texto acende palavra por palavra conforme o scroll (`Manifesto.tsx`, variável CSS `--mp`). Atrás dele, `BlackHole.tsx` desenha horizonte de eventos, anel de fótons, disco de acreção e lente gravitacional. O buraco negro também deforma a malha do fundo: ele publica sua posição e raio no objeto `mass` (em `src/lib/wells.ts`, reexportado por `CyberBackground.tsx`), e a malha se curva em torno dele. Os cometas em voo também são atraídos pelo buraco negro: eles curvam a trajetória, aceleram, somem no horizonte e, ao serem engolidos, o disco dá um clarão. Depois de alguns ticks livres, o usuário precisa clicar para alimentar o buraco negro.
+Depois do último capítulo vem o rodapé, que sobe por cima da cena. Nesse último scroll o Z de partículas voa e pousa achatado sobre o Z do wordmark ZNIT.IO; o painel do CTA e o HUD somem conforme o rodapé sobe (`--foot`), porque o rodapé é transparente para deixar as partículas aparecerem.
 
-### 3. Estratégias (palco fixo)
+### Mundo 3D
 
-Uma única seção alta (`.strat`) com um palco `sticky`. O scroll troca o capítulo ativo (texto à esquerda, cena à direita). Cada cena é um canvas desenhado em um espaço de 480 x 360.
+- **Unidade do mundo = 1 px CSS.** A câmera em repouso fica à distância em que 1 unidade = 1 pixel (`D1` em `layout.ts`). Assim cada painel DOM, posicionado no seu capítulo e virado para a câmera, é exatamente uma tela quando a câmera para: texto nítido, formulários e leitores de tela funcionam.
+- `layout.ts` define os capítulos por um ponto (`look`) e uma orientação (yaw, pitch). Tudo é medido em alturas de tela (`S`), e o layout é recalculado no `resize`.
+- Painéis longe da câmera ficam ocultos; só o painel do capítulo atual recebe ponteiro e foco (os outros ficam `inert` e `aria-hidden`). Quando a câmera chega, o painel ganha a classe `is-here`, que dispara as entradas em CSS (palavras do manifesto, etapas do processo, cards).
+- A câmera inclina levemente com o ponteiro (no máximo cerca de 1 grau), o que faz os painéis "olharem" para o cursor.
+- Camadas de tela: vinheta, faixas de cinema que fecham em voos rápidos (`--vel`), clarão da travessia (`--flash`) e HUD com capítulo atual e linha do tempo clicável (`--cp`). As variáveis são escritas por `world.ts` no elemento raiz.
 
-| 1. Market making | 2. Arbitragem simples |
-| --- | --- |
-| ![Market making](docs/screenshots/03-strategy-1.jpg) | ![Arbitragem simples](docs/screenshots/03-strategy-2.jpg) |
-| **3. Arbitragem triangular** | **4. Modelos adaptativos** |
-| ![Arbitragem triangular](docs/screenshots/03-strategy-3.jpg) | ![Modelos adaptativos](docs/screenshots/03-strategy-4.jpg) |
+### Partículas (`galaxy.ts`)
 
-- `MarketMakerScene.tsx`: livro de ofertas, cotações do bot, takers, estoque e spread capturado.
-- `ArbitrageScene.tsx`: duas corretoras, diferença em bps contra o ponto de equilíbrio das taxas, lucro líquido.
-- `TriangularArb.tsx`: ciclo USDT, BTC, ETH, com medidor de diferença contra o equilíbrio, decisão de executar ou ignorar e as três pernas.
-- `NeuralScene.tsx`: rede com pesos, ativações, probabilidades de BUY, HOLD e SELL e curva de erro com reajustes.
+Uma única nuvem de pontos (9.500 no desktop, 3.800 no mobile). Cada posição é calculada no vertex shader a partir de poucos uniforms, então o custo de CPU é constante:
 
-Todas usam `SceneCanvas` (`scene.tsx`). Os valores são ilustrativos e rotulados como simulados.
+1. `u_h` e `u_g`: o disco espiral do hero vai para o buraco negro e é engolido partícula por partícula. O buraco puxa sozinho enquanto está na tela; clicar acelera.
+2. `u_e`: o buraco devolve as partículas como esporos, por trajetórias curvas, até preencher o volume que a câmera percorre.
+3. `u_z`: elas voam e preenchem um Z 3D (glifo do wordmark em Space Grotesk), de baixo para cima.
+4. `u_f`: quando o rodapé sobe, o Z inteiro voa para cima da primeira letra do wordmark ZNIT.IO (posição medida pelo range de texto da letra e pelas métricas do glifo, `zMetrics` em `glyphs.ts`).
+5. `u_l`: as menores desenham o Z do logo do header enquanto a página está no topo; a logo real fica quase transparente nesse momento.
 
-### 4. Simulador e 5. Onde nossos bots operam
+A lente gravitacional e o cursor agem em espaço de tela, depois da projeção. Um clique espalha as partículas a partir das estratégias.
 
-![Simulador](docs/screenshots/04-simulator.jpg)
+### Buraco negro (`blackhole.ts`)
 
-![Exchanges](docs/screenshots/05-venues.jpg)
+Dois quads virados para a câmera no mesmo ponto: o horizonte, opaco e gravando profundidade (esconde as partículas que estão atrás dele), e a luz, aditiva e procedural (anel de fótons, disco inclinado com brilho Doppler e a parte de trás do disco lenteada por cima). Ele some pouco antes da câmera atravessá-lo; o clarão cobre a travessia.
 
-No desktop as duas seções formam **folhas empilhadas**: a segunda sobe por cima da primeira conforme o scroll (`.stack`, `.stack-pin`, `.stack-card` e a variável `--slide`, suavizada no loop de scroll). O simulador usa a mesma matemática da cena triangular (10 bps por operação). `Venues.tsx` é um canvas com os bots por exchange, filtros por estratégia e um log simulado.
+### Velas, estrelas, túnel e núcleo (`props.ts`)
 
-### 6. Processo, 7. Por que Znit e CTA
-
-![Processo](docs/screenshots/06-process.jpg)
-
-A linha do processo é desenhada durante o scroll e cada etapa acende em ordem. Em seguida vêm o bloco "por que Znit" (bento) e a chamada final.
-
-![Rodapé](docs/screenshots/07-footer.jpg)
+- Velas: `InstancedMesh` de corpos e pavios em colunas que descem lentamente, todo o movimento no vertex shader.
+- Estrelas: casca distante e estática, para dar referência de movimento.
+- Túnel de esporos: segmentos ao redor da câmera, esticados na direção do movimento, visíveis na travessia e em voos rápidos.
+- Núcleo do anel: icosaedro e octaedro em wireframe girando; arrastar no anel acelera o giro.
 
 ## Versão mobile
 
-No mobile (`max-width: 900px`) a composição muda, sem remover elementos:
+No mobile (`max-width: 900px`) o filme é o mesmo, com menos partículas e velas e DPR menor:
 
-| Tela 1, o pitch | Tela 2, o núcleo ao vivo | Buraco negro | Cards empilhados |
-| --- | --- | --- | --- |
-| ![Hero mobile](docs/screenshots/m1-hero.jpg) | ![Núcleo mobile](docs/screenshots/m2-core.jpg) | ![Buraco negro mobile](docs/screenshots/m3-black-hole.jpg) | ![Cards mobile](docs/screenshots/m4-stacked-cards.jpg) |
-
-- O hero vira duas telas: a primeira com título, descrição e botão; a segunda com um rótulo verde (`landing.heroKicker`), o gráfico, os números e a faixa de bps.
-- Os cards do simulador e das exchanges também empilham no mobile, com `position: sticky` no primeiro (veja o bloco "phones" em `landing.css`). A altura do primeiro card é medida em `LandingPage.tsx` (`--card-h`) para que um card mais alto que a tela fixe pela base.
-- O efeito do mouse não existe em toque. O fundo ignora redimensionamentos só de altura (barra de URL) para não recriar os ticks durante o scroll.
-- As cenas em canvas aumentam o texto quando aparecem pequenas (`tm` em `scene.tsx` e `Venues.tsx`).
+- O hero fica em uma tela: título, descrição, botão, um gráfico menor e os números em 2 x 2 (as linhas de boot e a faixa de spreads somem).
+- O buraco negro fica centralizado e mais baixo; as estratégias mostram a cena acima do texto; as etapas do processo e os motivos mostram só os títulos.
+- Painéis que não cabem na tela rolam por dentro.
+- O toque não move a câmera com o ponteiro nem arrasta objetos; toques alimentam o buraco negro e espalham as partículas. Redimensionamentos só de altura (barra de URL) são ignorados.
 
 ## Sistema de design
 
@@ -175,44 +188,32 @@ Tokens (em `landing.css`, `:root`):
 Blocos que se repetem:
 
 - **`.zn-panel`**: painel chanfrado. O anel de 1 px é o próprio fundo do elemento e o preenchimento escuro está no `::before`. Classes irmãs: `.hud` (cantos), `.beam` (luz que percorre a borda via `@property --a`/`--o` e `conic-gradient`).
-- **`.rv`**: revelação ao entrar na tela (`useReveal`). Respeita `prefers-reduced-motion`.
-- **`Scramble` e `Counter`** (`fx.tsx`): texto que se decifra e números que contam.
-- **`.mani-k`**: rótulo verde em mono com traço e ponto (usado acima do manifesto e no mobile do hero).
+- **`.cp`** (`cinema.css`): o conteúdo de um capítulo, do tamanho da tela, com espaço para o header em cima e o HUD embaixo.
+- **`Scramble` e `Counter`** (`fx.tsx`): texto que se decifra e números que contam ao aparecer.
+- **`.mani-k`**: rótulo verde em mono com traço e ponto (usado como chamada de cada capítulo).
 - Tipografia: títulos em Space Grotesk, dados em JetBrains Mono com `letter-spacing` aberto.
 - Para japonês e chinês há ajustes específicos (`:lang(ja)`, `:lang(zh)`) em `landing.css`.
 
 ## Animação e performance
 
-Padrões que valem para qualquer cena nova:
+Padrões que valem para qualquer efeito novo:
 
-- **Canvas com espaço de design fixo** (480 x 360) escalado para o painel, DPR limitado (1,5 ou 2).
-- **Pausar fora da tela**: `IntersectionObserver` mais a flag `active` (a estratégia está ativa) e `document.hidden`.
-- **Movimento reduzido**: `reducedMotion()` e um quadro estático. `SceneCanvas` já faz isso, simulando alguns segundos antes de desenhar.
-- **Tempo, não quadros**: movimento calculado com `dt` para ser igual em 60 e 120 Hz.
-- **Sem gradientes por quadro no mobile** e poucos objetos por frame. O fundo evita alocar gradientes e agrupa linhas em `Path2D` por faixa de brilho.
-- Loop de scroll único em `LandingPage.tsx` (`run()`), que calcula `--hp`, `--pg`, o progresso das estratégias, o deslize das folhas, a seção atual e o processo, sempre em um `requestAnimationFrame`.
-- Classes `is-off` e `is-covered` pausam animações CSS de seções fora de vista ou cobertas.
+- **Um só loop** de `requestAnimationFrame` em `world.ts`, parado com a aba oculta. Nada de `getBoundingClientRect` por quadro: medidas só no `resize`.
+- **Tudo no shader ou em instancing**: partículas, velas, túnel e buraco negro não têm custo de CPU por elemento. Nenhuma alocação por quadro.
+- **Escritas mínimas no DOM**: opacidade, `is-here`, `inert` e variáveis CSS só são escritas quando mudam.
+- **DPR do WebGL limitado** a 1,5 (1,25 no mobile).
+- **Canvas com espaço de design fixo** (480 x 360) nas cenas de estratégia, pausadas fora da tela por `IntersectionObserver` (o painel oculto conta como fora da tela). Animações CSS de painéis que não são o atual ficam pausadas.
+- **Movimento reduzido**: sem voo, sem mola, sem clarão nem faixas; a câmera troca de capítulo direto e cada mudança desenha um único quadro.
+- **Sem WebGL**: a camada CSS3D funciona sozinha (não depende de WebGL) e o fundo fica no gradiente do palco.
+- O bundle inclui three.js (cerca de 150 kB gzip). Avalie desempenho em GPU real; renderização por software (headless) é muito lenta.
 
-### Fundo (`CyberBackground.tsx`)
+### Fundo das outras páginas (`CyberBackground.tsx`)
 
-Malha que cai em um poço gravitacional sob o cursor (com banda de brilho gradual), feixe de varredura, ticks subindo e tinta por capítulo (`tint`). Há um segundo poço, muito mais pesado, quando o buraco negro está na tela (`mass` em `lib/wells.ts`). A velocidade do poço do mouse tem teto (`MAX_SPEED`), para que sacudir o mouse não faça a malha saltar.
-
-### Galáxia de partículas (`GalaxyLayer.tsx`)
-
-Uma camada fixa em WebGL (sem Three.js) com 7.000 partículas no desktop e 2.600 no mobile. Cada posição é calculada no vertex shader a partir de poucos números (progresso do scroll, cursor, buraco negro), então o custo de CPU é baixo. Ela passa por quatro estados, ligados ao scroll:
-
-1. **Hero:** disco espiral atrás do painel ZNIT.CORE; o cursor atrai as partículas com um giro.
-2. **Manifesto:** conforme o texto é lido, cada partícula espirala devagar até o buraco negro (posição vinda de `mass`, em `lib/wells.ts`) e é engolida uma única vez, sem órbita eterna.
-3. **Estratégias em diante:** o buraco devolve as partículas: elas saem dele por trajetórias curvas e se espalham pela tela, como um universo em expansão.
-4. **CTA:** as partículas voam em arco até o seu ponto do Z e formam o Z do wordmark ZNIT.IO do rodapé, amostrado da mesma fonte (Space Grotesk) e posicionado sobre a primeira letra de `.zn-foot-word`.
-
-As transições usam faixas de scroll largas e suavização lenta (taxas no loop de `frame`). Para testes automatizados, `window.__znInstant = true` pula a suavização.
-
-Um clique espalha as partículas e elas voltam sozinhas à forma, mas só a partir da seção de estratégias: no hero e no buraco negro o clique não faz nada. Enquanto o buraco negro está na tela, ele também puxa as partículas sozinho, bem devagar (até metade do caminho); rolar o texto acelera. Com movimento reduzido é desenhado um único quadro a cada scroll; sem WebGL a camada não aparece. Testes automatizados de WebGL precisam do Chromium completo com `--use-angle=swiftshader` (o `headless_shell` não tem WebGL), e em renderização por software ela fica muito lenta; avalie desempenho em GPU real.
+Fora da landing (por exemplo `/dashboard-selector`) continua o fundo de malha 2D: poço gravitacional sob o cursor, feixe de varredura e ticks subindo. Ele tem cópia no `tbot-dashboard`.
 
 ### Cometa nos painéis (`lib/lens.ts`)
 
-Ao ficar com o mouse dentro de um `.zn-panel` por 1 s (`DWELL`), um cometa passa a acompanhar o cursor (com inércia). Passadas rápidas sobre os cards não disparam nada, e a rolagem da página (`SCROLL_QUIET`) também não dispara nem solta cometas: cauda de íons afilada e cauda de poeira feita dos mesmos ticks do fundo. Atravessar uma camada (painel dentro de painel, ou outro card) provoca uma explosão no ponto de cruzamento. Ao sair do card, o cometa se solta com o impulso, abre um anel de dobra na borda e voa até sumir da tela, em um canvas fixo (`.lens-fly`). Enquanto voa, o cometa também deforma a malha do fundo: a posição da cabeça e de um rastro que vai se apagando é publicada em `src/lib/wells.ts` e o `CyberBackground` curva a grade ao redor desses pontos. `lens.ts` e `wells.ts` existem também no `tbot-dashboard`, mantenha as cópias iguais.
+Ao ficar com o mouse dentro de um `.zn-panel` por 1 s (`DWELL`), um cometa passa a acompanhar o cursor (com inércia). Passadas rápidas sobre os cards não disparam nada, e a rolagem da página (`SCROLL_QUIET`) também não. Atravessar uma camada provoca uma explosão no ponto de cruzamento. Ao sair do card, o cometa se solta com o impulso e voa até sumir da tela, em um canvas fixo (`.lens-fly`). `lens.ts` e `wells.ts` existem também no `tbot-dashboard`, mantenha as cópias iguais.
 
 ## Internacionalização
 
@@ -236,7 +237,7 @@ Páginas com JavaScript desligado e rastreadores precisam do conteúdo real, por
 
 ## Rotas, login e dashboard
 
-- Rotas: as 8 rotas de idioma renderizam `LandingPage`, mais `/dashboard-selector` (área de conta, fora da indexação).
+- Rotas: as 8 rotas de idioma renderizam `Cinema` (`components/cinema/Cinema.tsx`), mais `/dashboard-selector` (área de conta, fora da indexação).
 - O botão de login abre um menu na navegação (`App.tsx`) que autentica no Cognito. A criação de conta está comentada.
 - `DashboardSelector.tsx` leva o usuário aos aplicativos internos passando o token. Detalhes do fluxo local (cada app em uma porta, `localStorage` isolado por origem) em `LOCAL_ENVIRONMENT_FLOW.md`, e da infraestrutura de autenticação em `COGNITO_AUTH_IMPLEMENTATION.md`.
 - `../tbot-dashboard` é o painel do portfólio, com o mesmo visual. Compartilha cópias de `CyberBackground.tsx` e `lib/lens.ts`.
@@ -273,12 +274,12 @@ const NovaCena: React.FC<{ active?: boolean }> = ({ active }) => {
 export default NovaCena;
 ```
 
-3. Exporte em `Diagrams.tsx` e inclua o componente na lista `DIAGRAMS` de `LandingPage.tsx` (a ordem é a das estratégias). Ajuste `--n` se mudar a quantidade.
+3. Exporte em `Diagrams.tsx` e inclua o componente na lista `DIAGRAMS` de `cinema/Cinema.tsx` (a ordem é a das estratégias). O anel tem quatro posições: para mudar a quantidade, ajuste `STOPS`, `RING_LAST` e o laço do anel em `layout.ts`.
 
 ### Adicionar uma seção
 
-1. Crie o markup em `LandingPage.tsx` com um `id` e inclua o id em `SECTIONS` (e em `NAV_SECTIONS` de `App.tsx` se for aparecer no menu e na trilha).
-2. Estilos em `landing.css`, com um bloco para `max-width: 900px`.
+1. Inclua o id em `STOPS` (`cinema/layout.ts`) e a posição da câmera para ele em `makeLayout` (um `look` e uma orientação). Se for aparecer no menu, inclua também em `NAV_SECTIONS` de `App.tsx`.
+2. Acrescente o painel na lista `panels` de `Cinema.tsx`, na mesma posição, e o rótulo em `labels`. Estilos em `cinema.css`, com um bloco para `max-width: 900px`; o painel precisa caber em uma tela.
 3. Textos nos 8 idiomas. Se a seção deve ser indexada, inclua o texto no snapshot de `scripts/seo.cjs`.
 
 ### Adicionar um idioma
@@ -286,7 +287,7 @@ export default NovaCena;
 1. `LangCode`, `LANG_PATH` e `HREFLANG` em `src/i18n/locales.ts`.
 2. Um novo objeto em `translations.ts` com todas as chaves.
 3. `NAMES` e `OG_LOCALE` em `scripts/seo.cjs`, e a bandeira e o nome na lista `getAvailableLanguages` de `src/i18n/LanguageContext.tsx`.
-4. Se a escrita não usa espaços (como japonês e chinês), confira o `Manifesto.tsx`: ele segmenta por palavra com `Intl.Segmenter` quando o texto tem poucos espaços.
+4. Se a escrita não usa espaços (como japonês e chinês), confira o manifesto em `Cinema.tsx`: ele segmenta por palavra com `Intl.Segmenter` quando o texto tem poucos espaços.
 
 ## Testar visualmente
 
@@ -300,11 +301,9 @@ const { chromium } = require('playwright');
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
   await p.goto('http://localhost:3111/');
   await p.waitForTimeout(4000);
-  await p.evaluate(() => {
-    const el = document.getElementById('strategies');
-    scrollTo(0, el.getBoundingClientRect().top + scrollY + 0.55 * (el.offsetHeight - innerHeight));
-  });
-  await p.waitForTimeout(2500);
+  // cada capítulo ocupa uma tela do trilho: role até ele e espere a câmera chegar
+  await p.evaluate(() => scrollTo(0, document.getElementById('strategies').offsetTop));
+  await p.waitForTimeout(3000);
   await p.screenshot({ path: 'strategies.png' });
   await b.close();
 })();
@@ -316,18 +315,19 @@ node shot.cjs                              # em outro
 pkill -f craco                             # ao terminar, não deixe o servidor rodando
 ```
 
-Dicas: mate sempre o servidor anterior (um bundle antigo na mesma porta engana), espere "compiled successfully" e use `deviceScaleFactor: 2` para ver texto pequeno de canvas. As imagens deste README foram geradas assim, com `type: 'jpeg'`.
+Dicas: o WebGL precisa do Chromium completo (o `headless_shell` não tem WebGL; use `--use-angle=swiftshader`, que é lento). Mate sempre o servidor anterior (um bundle antigo na mesma porta engana), espere "compiled successfully" e use `deviceScaleFactor: 2` para ver texto pequeno de canvas. As imagens em `docs/screenshots/` foram geradas assim, com `type: 'jpeg'`, e mostram a versão anterior da landing.
 
 ## Convenções e cuidados
 
 - Rode `npx tsc --noEmit -p .` antes de subir alterações. Um erro de lint do CRA (por exemplo regra de ESLint inexistente em comentário) também derruba o dev server com tela de erro.
 - Todo efeito visual precisa de versão para `prefers-reduced-motion` e não pode causar rolagem horizontal no mobile.
+- Na landing, o overlay de erros do dev server ignora o aviso "ResizeObserver loop" (`craco.config.js`): os canvases dos painéis mudam de tamanho quando aparecem, e o navegador emite esse aviso inofensivo.
 - Evite criar gradientes ou objetos por quadro em loops de animação, principalmente em canvas que rodam no mobile.
 - Não use `!important` para vencer especificidade em `.zn-panel`. Os estilos do painel dependem de `::before` e `::after`, e `.zn-panel.tone-*` já resolve variações de cor.
 - Texto novo sem chave nos 8 idiomas vai aparecer em inglês nos demais. Evite.
 - Não edite nem remova os scripts do rrweb em `public/index.html`.
 - O desvio de autenticação de desenvolvimento do dashboard (`../tbot-dashboard/src/AuthGuard.tsx`) e a pasta `build/` versionada de lá são do time do dashboard, não alterar daqui.
-- `lib/lens.ts` e `CyberBackground.tsx` têm cópia no dashboard. Mudou em um, avalie copiar para o outro (o `CyberBackground` do landing tem a parte do buraco negro, `mass`, que o dashboard não usa).
+- `lib/lens.ts` e `CyberBackground.tsx` têm cópia no dashboard. Mudou em um, avalie copiar para o outro.
 
 ## Deploy
 

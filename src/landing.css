@@ -25,6 +25,10 @@
   transform: translateZ(0);
 }
 
+/* at the top of the page the header is see-through, so the particles that form the logo show behind it
+   (it gets its background back with the first scroll, from .is-scrolled) */
+.has-galaxy .cyber-nav:not(.is-scrolled) { background: transparent !important; backdrop-filter: none !important; box-shadow: none; }
+
 /* the galaxy of order flow: above the grid, below every panel and text */
 .zn-galaxy { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
 

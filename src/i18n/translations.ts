@@ -241,7 +241,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Click to feed the black hole",
       "manifestoKicker": "A universe of possibilities",
-      "heroKicker": "Znit.core in real time"
+      "heroKicker": "Znit.core in real time",
+      "cine": {
+        "hint": "Scroll, drag or use the arrows",
+        "horizon": "Event horizon",
+        "timeline": "Chapters",
+        "drag": "Drag to turn the Z"
+      }
     },
     "toasts": {
       "signedOut": "Signed out successfully",
@@ -506,7 +512,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Click to feed the black hole",
       "manifestoKicker": "A universe of possibilities",
-      "heroKicker": "Znit.core in real time"
+      "heroKicker": "Znit.core in real time",
+      "cine": {
+        "hint": "Scroll, drag or use the arrows",
+        "horizon": "Event horizon",
+        "timeline": "Chapters",
+        "drag": "Drag to turn the Z"
+      }
     },
     "toasts": {
       "signedOut": "Signed out successfully",
@@ -772,7 +784,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Clique para alimentar o buraco negro",
       "manifestoKicker": "Um universo de possibilidades",
-      "heroKicker": "Znit.core em tempo real"
+      "heroKicker": "Znit.core em tempo real",
+      "cine": {
+        "hint": "Role, arraste ou use as setas",
+        "horizon": "Horizonte de eventos",
+        "timeline": "Capítulos",
+        "drag": "Arraste para girar o Z"
+      }
     },
     "toasts": {
       "signedOut": "Desconectado com sucesso",
@@ -1037,7 +1055,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Haz clic para alimentar el agujero negro",
       "manifestoKicker": "Un universo de posibilidades",
-      "heroKicker": "Znit.core en tiempo real"
+      "heroKicker": "Znit.core en tiempo real",
+      "cine": {
+        "hint": "Desplázate, arrastra o usa las flechas",
+        "horizon": "Horizonte de sucesos",
+        "timeline": "Capítulos",
+        "drag": "Arrastra para girar la Z"
+      }
     },
     "toasts": {
       "signedOut": "Sesión cerrada exitosamente",
@@ -1302,7 +1326,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Cliquez pour nourrir le trou noir",
       "manifestoKicker": "Un univers de possibilités",
-      "heroKicker": "Znit.core en temps réel"
+      "heroKicker": "Znit.core en temps réel",
+      "cine": {
+        "hint": "Faites défiler, glissez ou utilisez les flèches",
+        "horizon": "Horizon des événements",
+        "timeline": "Chapitres",
+        "drag": "Glissez pour tourner le Z"
+      }
     },
     "toasts": {
       "signedOut": "Déconnecté avec succès",
@@ -1567,7 +1597,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "Klicken, um das Schwarze Loch zu füttern",
       "manifestoKicker": "Ein Universum voller Möglichkeiten",
-      "heroKicker": "Znit.core in Echtzeit"
+      "heroKicker": "Znit.core in Echtzeit",
+      "cine": {
+        "hint": "Scrollen, ziehen oder Pfeiltasten nutzen",
+        "horizon": "Ereignishorizont",
+        "timeline": "Kapitel",
+        "drag": "Ziehen, um das Z zu drehen"
+      }
     },
     "toasts": {
       "signedOut": "Erfolgreich abgemeldet",
@@ -1832,7 +1868,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "点击喂养黑洞",
       "manifestoKicker": "充满可能的宇宙",
-      "heroKicker": "Znit.core 实时运行"
+      "heroKicker": "Znit.core 实时运行",
+      "cine": {
+        "hint": "滚动、拖动或使用方向键",
+        "horizon": "事件视界",
+        "timeline": "章节",
+        "drag": "拖动旋转 Z"
+      }
     },
     "toasts": {
       "signedOut": "退出成功",
@@ -2097,7 +2139,13 @@ export const translations: Translations = {
       },
       "manifestoHint": "クリックしてブラックホールに与える",
       "manifestoKicker": "可能性の宇宙",
-      "heroKicker": "Znit.core リアルタイム"
+      "heroKicker": "Znit.core リアルタイム",
+      "cine": {
+        "hint": "スクロール、ドラッグ、または矢印キーで操作",
+        "horizon": "事象の地平面",
+        "timeline": "チャプター",
+        "drag": "ドラッグで Z を回転"
+      }
     },
     "toasts": {
       "signedOut": "サインアウトしました",
