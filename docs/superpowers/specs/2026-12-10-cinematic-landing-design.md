@@ -109,3 +109,16 @@ Sistemas (cada um em seu módulo, todos com material próprio e custo de CPU con
 
 - Posições exatas, cores finais, curvas de easing e tempos.
 - Layout interno de cada painel (reaproveitando os estilos de `landing.css`).
+
+## Revisão: instrumentos 3D nas estratégias, simulador e exchanges (2026-12-11)
+
+As cenas 2D dentro de painéis foram trocadas por instrumentos 3D no próprio mundo, ao lado de um painel com texto e um console ao vivo. Referências: o mapa de calor do livro de ofertas do Bookmap, o globo de pontos com arcos da Stripe e do GitHub, e a ideia de mostrar o mecanismo funcionando em vez de descrevê-lo.
+
+- Market making: cânion de liquidez; o leitor controla o spread e vê execuções, estoque e resultado.
+- Arbitragem simples: dois livros frente a frente; o leitor controla a latência e vê capturas e perdas.
+- Arbitragem triangular: triângulo USDT, BTC, ETH com pacote de capital e mordidas das taxas, em modo automático.
+- Modelos adaptativos: regimes em um espaço de leituras, superfície de decisão e parâmetros; choque de volatilidade sob demanda.
+- Simulador: o mesmo triângulo, controlado pelo console ou arrastando.
+- Exchanges: globo de pontos com as cinco exchanges, núcleo em órbita e arcos por estratégia; posições ilustrativas.
+
+Tudo simulado e rotulado como simulação. Palavras ficam no DOM (SEO, 8 idiomas, leitores de tela); em 3D só números e tickers. No celular, o instrumento ocupa o topo da tela e o console fica abaixo, sem textos secundários.

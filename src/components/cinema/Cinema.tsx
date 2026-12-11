@@ -4,20 +4,46 @@ import { ArrowDown, ArrowUpRight, Cpu, FlaskConical, Lock, Network, Radar, Searc
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { Counter, Scramble, reducedMotion } from '../landing/fx';
-import { ArbitrageDiagram, MarketMakerDiagram, NeuralDiagram, TriangleDiagram } from '../landing/Diagrams';
 import HeroBot from '../landing/HeroBot';
-import Simulator from '../landing/Simulator';
-import Venues from '../landing/Venues';
 import { attachLens } from '../../lib/lens';
 import { N_STOPS, STOPS, sectionOf } from './layout';
 import { createWorld, World } from './world';
+import type { Readout } from './inst';
+import { cycleMath } from './tri';
+import { VENUES } from './globe';
 import '../../landing.css';
 import './cinema.css';
 
 const openLogin = () =>window.dispatchEvent(new Event('znit:login'));
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const pad = (n: number) => String(n).padStart(2, '0');
-const DIAGRAMS: React.FC<{ active?: boolean }>[] = [MarketMakerDiagram, ArbitrageDiagram, TriangleDiagram, NeuralDiagram];
+const NOTIONALS = [1000, 10000, 100000];
+const VENUE_NAMES = VENUES.map((v) => v.name);
+
+const LabHead: React.FC<{ live: string; drag: string }> = ({ live, drag }) => (
+  <div className="lab-head">
+    <span className="lab-live">
+      <i />
+      {live}
+    </span>
+    <span className="lab-drag">{drag}</span>
+  </div>
+);
+const Stat: React.FC<{ k: string; v: string; tone?: string }> = ({ k, v, tone }) => (
+  <div className={`lab-stat ${tone ? `is-${tone}` : ''}`}>
+    <dt>{k}</dt>
+    <dd>{v}</dd>
+  </div>
+);
+const Range: React.FC<{ label: string; unit: string; min: number; max: number; value: number; onChange: (v: number) => void }> = ({ label, unit, min, max, value, onChange }) => (
+  <label className="lab-range">
+    <span>{label}</span>
+    <output>
+      {value} {unit}
+    </output>
+    <input type="range" min={min} max={max} step={1} value={value} style={{ ['--p' as any]: (value - min) / (max - min) }} onChange={(e) => onChange(+e.target.value)} />
+  </label>
+);
 const PROCESS_ICONS: LucideIcon[] = [Search, FlaskConical, ShieldCheck, Radar];
 const WHY_ICONS: Record<string, LucideIcon> = {
   security: Shield,
@@ -74,6 +100,23 @@ const Cinema: React.FC = () => {
   const [current, setCurrent] = useState(0);
   const [moved, setMoved] = useState(false);
   const [fedPulse, setFedPulse] = useState(0);
+  // live numbers from the instruments, by stop, and the controls that drive them
+  const [reads, setReads] = useState<Record<number, Readout>>({});
+  const [mmSpread, setMmSpread] = useState(6);
+  const [arbLatency, setArbLatency] = useState(40);
+  const [sim, setSim] = useState({ notional: 10000, gap: 35, fee: 10 });
+  const [venFilter, setVenFilter] = useState<'all' | 'mm' | 'arb' | 'tri'>('all');
+  const setSimParam = (k: 'notional' | 'gap' | 'fee', v: number) => {
+    setSim((p) => ({ ...p, [k]: v }));
+    world.current?.setParam(6, k, v);
+  };
+  // the triangle can be dragged in 3D: its gap is the one that counts
+  const simGap = reads[6] && typeof reads[6].gap === 'number' ? (reads[6].gap as number) : sim.gap;
+  const simM = cycleMath(sim.notional, simGap, sim.fee);
+  const simNet = simM.net;
+  const num = (v: unknown, d = 2) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString(language, { minimumFractionDigits: d, maximumFractionDigits: d }) : '·');
+  const signed = (v: unknown, d = 2) => (typeof v === 'number' && v > 0 ? '+' : '') + num(v, d);
+  const tone = (v: unknown) => (typeof v === 'number' ? (v > 0 ? 'up' : v < 0 ? 'down' : '') : '');
   // one host element per stop: three.js places them in 3D, React renders into them through portals
   const hosts = useMemo(
     () =>
@@ -95,6 +138,9 @@ const Cinema: React.FC = () => {
     { label: t('landing.stats.volume'), value: '$15M+' },
     { label: t('landing.stats.uptime'), value: '99.9%' },
   ];
+  const regimes = list<string>(t('landing.lab.ai.regimes'));
+  const langRef = useRef(language);
+  langRef.current = language;
   const manifesto = String(t('landing.manifesto'));
   const spaced = manifesto.trim().split(/\s+/).length > 3;
   const words = spaced
@@ -151,7 +197,9 @@ const Cinema: React.FC = () => {
       panels: hosts,
       calm: reducedMotion(),
       startAt: Math.min(N_STOPS - 1, window.scrollY / h),
+      locale: () => langRef.current,
       onFeed: () => setFedPulse((n) => n + 1),
+      onReadout: (stop, data) => setReads((p) => ({ ...p, [stop]: data })),
     });
     world.current = w;
     hosts.forEach((el) => (el.style.userSelect = ''));
@@ -409,12 +457,12 @@ const Cinema: React.FC = () => {
       </span>
     </div>,
 
-    // 2..5 strategies
+    // 2..5 strategies: the text and a live console on the left, the chapter's instrument in 3D on the right
     ...[0, 1, 2, 3].map((i) => {
       const it = items[i];
-      const D = DIAGRAMS[i];
+      const r = reads[2 + i] || {};
       return (
-        <div className="cp cp-strat" key={`s${i}`}>
+        <div className="cp cp-lab cp-strat" key={`s${i}`}>
           <div className="cp-strat-text">
             <span className="cp-k mani-k">
               {t('landing.strategies.title')} · {pad(i + 1)} / {pad(4)}
@@ -428,48 +476,179 @@ const Cinema: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <div className="lab zn-panel">
+              <LabHead live={t('landing.lab.live')} drag={i === 3 ? t('landing.lab.ai.hint') : t('landing.lab.drag')} />
+              {i === 0 && (
+                <>
+                  <dl className="lab-stats">
+                    <Stat k={t('landing.lab.mm.fills')} v={num(r.fills, 0)} />
+                    <Stat k={t('landing.lab.mm.inventory')} v={signed(r.inventory, 0)} />
+                    <Stat k={t('landing.lab.mm.pnl')} v={`${signed(r.pnl, 1)} bps`} tone={tone(r.pnl)} />
+                  </dl>
+                  <Range label={t('landing.lab.mm.spread')} unit="bps" min={1} max={20} value={mmSpread} onChange={(v) => {
+                    setMmSpread(v);
+                    world.current?.setParam(2, 'spread', v);
+                  }} />
+                  <p className="lab-hint">{t('landing.lab.mm.hint')}</p>
+                </>
+              )}
+              {i === 1 && (
+                <>
+                  <dl className="lab-stats">
+                    <Stat k={t('landing.lab.arb.gap')} v={`${num(r.gap, 1)} bps`} tone={Number(r.gap) > Number(r.cost) ? 'up' : ''} />
+                    <Stat k={t('landing.lab.arb.caught')} v={num(r.caught, 0)} tone="up" />
+                    <Stat k={t('landing.lab.arb.missed')} v={num(r.missed, 0)} tone="down" />
+                  </dl>
+                  <Range label={t('landing.lab.arb.latency')} unit="ms" min={1} max={300} value={arbLatency} onChange={(v) => {
+                    setArbLatency(v);
+                    world.current?.setParam(3, 'latency', v);
+                  }} />
+                  <p className="lab-hint">
+                    {t('landing.lab.arb.hint')} {t('landing.lab.arb.cost')}: {num(r.cost, 0)} bps.
+                  </p>
+                </>
+              )}
+              {i === 2 && (
+                <>
+                  <dl className="lab-stats">
+                    <Stat k={t('landing.lab.tri.gap')} v={`${signed(r.gap, 0)} bps`} />
+                    <Stat k={t('landing.lab.tri.breakeven')} v={`${num(r.breakeven, 1)} bps`} />
+                    <Stat k={t('landing.lab.tri.result')} v={`${signed(r.net, 2)} USDT`} tone={tone(r.net)} />
+                  </dl>
+                  <p className="lab-hint">{t('landing.lab.tri.hint')}</p>
+                  <button type="button" className="zn-btn ghost lab-btn" onClick={() => go(6)}>
+                    <span>{t('landing.lab.tri.open')}</span>
+                    <ArrowDown size={16} />
+                  </button>
+                </>
+              )}
+              {i === 3 && (
+                <>
+                  <dl className="lab-stats">
+                    <Stat k={t('landing.lab.ai.regime')} v={regimes[Number(r.regime) || 0] || ''} tone={['cy', 'up', 'down'][Number(r.regime) || 0]} />
+                    <Stat k={t('landing.lab.ai.confidence')} v={`${num(r.confidence, 0)}%`} />
+                    <Stat k={t('landing.lab.ai.spread')} v={`×${num(r.spread, 2)}`} />
+                    <Stat k={t('landing.lab.ai.size')} v={`×${num(r.size, 2)}`} />
+                  </dl>
+                  <button type="button" className="zn-btn ghost lab-btn" onClick={() => world.current?.setParam(5, 'shock', 1)}>
+                    <Zap size={16} />
+                    <span>{t('landing.lab.ai.shock')}</span>
+                  </button>
+                </>
+              )}
+            </div>
             <div className="chap-dots" aria-hidden="true">
               {[0, 1, 2, 3].map((k) => (
                 <i key={k} className={k <= i ? 'on' : ''} />
               ))}
             </div>
           </div>
-          <div className="strat-viz cp-viz zn-panel hud beam">
-            <Corners />
-            <div className="hud-bar">
-              <span>{(it?.title || '').toUpperCase()}</span>
-              <span className="live">{t('landing.hud')}</span>
-            </div>
-            <div className="cp-viz-in">{D && <D active={here(2 + i)} />}</div>
-          </div>
+          <div className="lab-stage" aria-hidden="true" />
         </div>
       );
     }),
 
-    // 6 simulator
-    <div className="cp cp-sheet" key="simulator">
-      <header className="sec-head cp-head">
-        <span className="cp-k mani-k">{pad(7)} · {rail[2]}</span>
-        <h2>
-          <Scramble text={t('landing.sim.title')} />
-        </h2>
-        <p>{t('landing.sim.subtitle')}</p>
-      </header>
-      <Simulator />
+    // 6 simulator: the controls on the left, the triangle on the right, which the reader can also drag
+    <div className="cp cp-lab cp-simlab" key="simulator">
+      <div className="cp-strat-text">
+        <header className="sec-head cp-head">
+          <span className="cp-k mani-k">{pad(7)} · {rail[2]}</span>
+          <h2>
+            <Scramble text={t('landing.sim.title')} />
+          </h2>
+          <p>{t('landing.sim.subtitle')}</p>
+        </header>
+        <div className={`lab zn-panel sim2 ${simNet > 0 ? 'is-win' : 'is-loss'}`}>
+          <LabHead live={t('landing.lab.live')} drag={t('landing.lab.sim.drag')} />
+          <fieldset className="sim2-notional">
+            <legend>{t('landing.sim.notional')}</legend>
+            {NOTIONALS.map((v) => (
+              <button key={v} type="button" aria-pressed={sim.notional === v} className={sim.notional === v ? 'on' : ''} onClick={() => setSimParam('notional', v)}>
+                {v.toLocaleString(language)}
+              </button>
+            ))}
+          </fieldset>
+          <Range label={t('landing.sim.gap')} unit="bps" min={-50} max={150} value={simGap} onChange={(v) => setSimParam('gap', v)} />
+          <Range label={t('landing.sim.fee')} unit="bps" min={0} max={30} value={sim.fee} onChange={(v) => setSimParam('fee', v)} />
+          <ol className="sim2-legs" aria-label={t('landing.sim.title')}>
+            <li><span>USDT</span><b>{num(sim.notional, 0)}</b></li>
+            <li><span>BTC</span><b>{simM.btc.toFixed(6)}</b></li>
+            <li><span>ETH</span><b>{simM.eth.toFixed(5)}</b></li>
+            <li><span>USDT</span><b>{num(simM.out, 2)}</b></li>
+          </ol>
+          <div className="sim2-out" aria-live="polite">
+            <div>
+              <span>{t('landing.sim.result')}</span>
+              <strong>{signed(simNet, 2)} USDT</strong>
+            </div>
+            <div>
+              <span>{t('landing.sim.breakeven')}</span>
+              <b>{num(simM.breakeven, 1)} bps</b>
+            </div>
+          </div>
+          <p className="lab-foot">{t('landing.sim.note')}</p>
+        </div>
+      </div>
+      <div className="lab-stage" aria-hidden="true" />
     </div>,
 
-    // 7 venues
-    <div className="cp cp-sheet" key="venues">
-      <header className="sec-head cp-head">
-        <span className="cp-k mani-k">{pad(8)} · {rail[3]}</span>
-        <h2>
-          <Scramble text={t('landing.venues.title')} />
-        </h2>
-        <p>{t('landing.venues.subtitle')}</p>
-      </header>
-      <div className="ven-wrap cp-ven">
-        <Venues />
+    // 7 venues: the exchanges as a list on the left and as a globe on the right
+    <div className="cp cp-lab cp-venlab" key="venues">
+      <div className="cp-strat-text">
+        <header className="sec-head cp-head">
+          <span className="cp-k mani-k">{pad(8)} · {rail[3]}</span>
+          <h2>
+            <Scramble text={t('landing.venues.title')} />
+          </h2>
+          <p>{t('landing.venues.subtitle')}</p>
+        </header>
+        <div className="lab zn-panel">
+          <LabHead live={t('landing.venues.simulated')} drag={t('landing.lab.ven.drag')} />
+          <div className="lab-filters" role="group" aria-label={t('landing.lab.ven.strategies')}>
+            {(['all', 'mm', 'arb', 'tri'] as const).map((k, n) => (
+              <button
+                key={k}
+                type="button"
+                className={`vf vf-${k} ${venFilter === k ? 'on' : ''}`}
+                aria-pressed={venFilter === k}
+                onClick={() => {
+                  setVenFilter(k);
+                  world.current?.setParam(7, 'filter', k);
+                }}
+              >
+                {k !== 'all' && <i />}
+                {k === 'all' ? t('landing.venues.all') : items[n - 1]?.title}
+              </button>
+            ))}
+          </div>
+          <ul className="ven2">
+            {VENUE_NAMES.map((name, n) => {
+              const on = Number(reads[7]?.active ?? 0) === n;
+              const hov = Number(reads[7]?.hovered ?? -1) === n;
+              return (
+                <li key={name}>
+                  <button type="button" className={`${on ? 'on' : ''} ${hov ? 'hov' : ''}`} aria-pressed={on} onClick={() => world.current?.setParam(7, 'focus', n)}>
+                    <span className="ven2-mark">{name.slice(0, 2).toUpperCase()}</span>
+                    <span className="ven2-name">{name}</span>
+                    <span className="ven2-tags" aria-label={t('landing.lab.ven.strategies')}>
+                      <i className="t-mm">MM</i>
+                      <i className="t-arb">ARB</i>
+                      <i className="t-tri">TRI</i>
+                    </span>
+                    <span className="ven2-lat">
+                      {num(reads[7]?.[`l${n}`], 0)} ms
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="lab-foot">
+            {t('landing.venues.note')} {t('landing.lab.ven.positions')}
+          </p>
+        </div>
       </div>
+      <div className="lab-stage" aria-hidden="true" />
     </div>,
 
     // 8 process

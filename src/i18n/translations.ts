@@ -247,6 +247,54 @@ export const translations: Translations = {
         "horizon": "Event horizon",
         "timeline": "Chapters",
         "drag": "Drag to turn the Z"
+      },
+      "lab": {
+        "live": "Live simulation",
+        "drag": "Drag to turn",
+        "mm": {
+          "spread": "Quoted spread",
+          "fills": "Fills per minute",
+          "inventory": "Inventory",
+          "pnl": "Result",
+          "hint": "A tighter spread fills more often, earns less per fill and gets hit harder when the price jumps."
+        },
+        "arb": {
+          "latency": "Latency",
+          "gap": "Gap now",
+          "cost": "Fee cost",
+          "caught": "Captured",
+          "missed": "Missed",
+          "hint": "With more latency, the gap closes before the order arrives."
+        },
+        "tri": {
+          "gap": "Distortion",
+          "breakeven": "Break-even",
+          "result": "Cycle result",
+          "hint": "The loop runs scenarios on its own. In the simulator, you drive it.",
+          "open": "Open the simulator"
+        },
+        "ai": {
+          "regime": "Regime",
+          "confidence": "Confidence",
+          "spread": "Spread",
+          "size": "Order size",
+          "shock": "Inject volatility",
+          "regimes": [
+            "Range",
+            "Trend",
+            "Volatile"
+          ],
+          "hint": "Click the cloud to trigger a shock."
+        },
+        "sim": {
+          "drag": "Drag the triangle up or down to change the distortion."
+        },
+        "ven": {
+          "latency": "Latency",
+          "strategies": "Strategies",
+          "drag": "Drag to turn the globe, click an exchange",
+          "positions": "Globe positions and traffic are illustrative."
+        }
       }
     },
     "toasts": {
@@ -518,6 +566,54 @@ export const translations: Translations = {
         "horizon": "Event horizon",
         "timeline": "Chapters",
         "drag": "Drag to turn the Z"
+      },
+      "lab": {
+        "live": "Live simulation",
+        "drag": "Drag to turn",
+        "mm": {
+          "spread": "Quoted spread",
+          "fills": "Fills per minute",
+          "inventory": "Inventory",
+          "pnl": "Result",
+          "hint": "A tighter spread fills more often, earns less per fill and gets hit harder when the price jumps."
+        },
+        "arb": {
+          "latency": "Latency",
+          "gap": "Gap now",
+          "cost": "Fee cost",
+          "caught": "Captured",
+          "missed": "Missed",
+          "hint": "With more latency, the gap closes before the order arrives."
+        },
+        "tri": {
+          "gap": "Distortion",
+          "breakeven": "Break-even",
+          "result": "Cycle result",
+          "hint": "The loop runs scenarios on its own. In the simulator, you drive it.",
+          "open": "Open the simulator"
+        },
+        "ai": {
+          "regime": "Regime",
+          "confidence": "Confidence",
+          "spread": "Spread",
+          "size": "Order size",
+          "shock": "Inject volatility",
+          "regimes": [
+            "Range",
+            "Trend",
+            "Volatile"
+          ],
+          "hint": "Click the cloud to trigger a shock."
+        },
+        "sim": {
+          "drag": "Drag the triangle up or down to change the distortion."
+        },
+        "ven": {
+          "latency": "Latency",
+          "strategies": "Strategies",
+          "drag": "Drag to turn the globe, click an exchange",
+          "positions": "Globe positions and traffic are illustrative."
+        }
       }
     },
     "toasts": {
@@ -790,6 +886,54 @@ export const translations: Translations = {
         "horizon": "Horizonte de eventos",
         "timeline": "Capítulos",
         "drag": "Arraste para girar o Z"
+      },
+      "lab": {
+        "live": "Simulação ao vivo",
+        "drag": "Arraste para girar",
+        "mm": {
+          "spread": "Spread cotado",
+          "fills": "Execuções por minuto",
+          "inventory": "Estoque",
+          "pnl": "Resultado",
+          "hint": "Spread menor executa mais, ganha menos por execução e sofre mais quando o preço salta."
+        },
+        "arb": {
+          "latency": "Latência",
+          "gap": "Diferença agora",
+          "cost": "Custo das taxas",
+          "caught": "Capturadas",
+          "missed": "Perdidas",
+          "hint": "Com mais latência, a diferença fecha antes de a ordem chegar."
+        },
+        "tri": {
+          "gap": "Distorção",
+          "breakeven": "Equilíbrio",
+          "result": "Resultado do ciclo",
+          "hint": "O ciclo roda cenários sozinho. No simulador, você controla.",
+          "open": "Abrir o simulador"
+        },
+        "ai": {
+          "regime": "Regime",
+          "confidence": "Confiança",
+          "spread": "Spread",
+          "size": "Tamanho",
+          "shock": "Injetar volatilidade",
+          "regimes": [
+            "Lateral",
+            "Tendência",
+            "Volátil"
+          ],
+          "hint": "Clique na nuvem para provocar um choque."
+        },
+        "sim": {
+          "drag": "Arraste o triângulo para cima ou para baixo para mudar a distorção."
+        },
+        "ven": {
+          "latency": "Latência",
+          "strategies": "Estratégias",
+          "drag": "Arraste para girar o globo, clique numa exchange",
+          "positions": "Posições no globo e tráfego ilustrativos."
+        }
       }
     },
     "toasts": {
@@ -1061,6 +1205,54 @@ export const translations: Translations = {
         "horizon": "Horizonte de sucesos",
         "timeline": "Capítulos",
         "drag": "Arrastra para girar la Z"
+      },
+      "lab": {
+        "live": "Simulación en vivo",
+        "drag": "Arrastra para girar",
+        "mm": {
+          "spread": "Spread cotizado",
+          "fills": "Ejecuciones por minuto",
+          "inventory": "Inventario",
+          "pnl": "Resultado",
+          "hint": "Un spread más estrecho ejecuta más, gana menos por ejecución y sufre más cuando el precio salta."
+        },
+        "arb": {
+          "latency": "Latencia",
+          "gap": "Diferencia ahora",
+          "cost": "Coste de comisiones",
+          "caught": "Capturadas",
+          "missed": "Perdidas",
+          "hint": "Con más latencia, la diferencia se cierra antes de que llegue la orden."
+        },
+        "tri": {
+          "gap": "Distorsión",
+          "breakeven": "Equilibrio",
+          "result": "Resultado del ciclo",
+          "hint": "El ciclo recorre escenarios solo. En el simulador, lo controlas tú.",
+          "open": "Abrir el simulador"
+        },
+        "ai": {
+          "regime": "Régimen",
+          "confidence": "Confianza",
+          "spread": "Spread",
+          "size": "Tamaño",
+          "shock": "Inyectar volatilidad",
+          "regimes": [
+            "Lateral",
+            "Tendencia",
+            "Volátil"
+          ],
+          "hint": "Haz clic en la nube para provocar un choque."
+        },
+        "sim": {
+          "drag": "Arrastra el triángulo hacia arriba o hacia abajo para cambiar la distorsión."
+        },
+        "ven": {
+          "latency": "Latencia",
+          "strategies": "Estrategias",
+          "drag": "Arrastra para girar el globo, haz clic en un exchange",
+          "positions": "Posiciones en el globo y tráfico ilustrativos."
+        }
       }
     },
     "toasts": {
@@ -1332,6 +1524,54 @@ export const translations: Translations = {
         "horizon": "Horizon des événements",
         "timeline": "Chapitres",
         "drag": "Glissez pour tourner le Z"
+      },
+      "lab": {
+        "live": "Simulation en direct",
+        "drag": "Faites glisser pour tourner",
+        "mm": {
+          "spread": "Spread coté",
+          "fills": "Exécutions par minute",
+          "inventory": "Inventaire",
+          "pnl": "Résultat",
+          "hint": "Un spread plus serré s'exécute plus souvent, gagne moins par exécution et souffre davantage quand le prix saute."
+        },
+        "arb": {
+          "latency": "Latence",
+          "gap": "Écart actuel",
+          "cost": "Coût des frais",
+          "caught": "Capturés",
+          "missed": "Manqués",
+          "hint": "Avec plus de latence, l'écart se referme avant l'arrivée de l'ordre."
+        },
+        "tri": {
+          "gap": "Distorsion",
+          "breakeven": "Point mort",
+          "result": "Résultat du cycle",
+          "hint": "Le cycle parcourt des scénarios tout seul. Dans le simulateur, c'est vous qui pilotez.",
+          "open": "Ouvrir le simulateur"
+        },
+        "ai": {
+          "regime": "Régime",
+          "confidence": "Confiance",
+          "spread": "Spread",
+          "size": "Taille",
+          "shock": "Injecter de la volatilité",
+          "regimes": [
+            "Range",
+            "Tendance",
+            "Volatil"
+          ],
+          "hint": "Cliquez sur le nuage pour provoquer un choc."
+        },
+        "sim": {
+          "drag": "Faites glisser le triangle vers le haut ou le bas pour changer la distorsion."
+        },
+        "ven": {
+          "latency": "Latence",
+          "strategies": "Stratégies",
+          "drag": "Faites glisser pour tourner le globe, cliquez sur un exchange",
+          "positions": "Positions sur le globe et trafic illustratifs."
+        }
       }
     },
     "toasts": {
@@ -1603,6 +1843,54 @@ export const translations: Translations = {
         "horizon": "Ereignishorizont",
         "timeline": "Kapitel",
         "drag": "Ziehen, um das Z zu drehen"
+      },
+      "lab": {
+        "live": "Live-Simulation",
+        "drag": "Zum Drehen ziehen",
+        "mm": {
+          "spread": "Quotierter Spread",
+          "fills": "Ausführungen pro Minute",
+          "inventory": "Bestand",
+          "pnl": "Ergebnis",
+          "hint": "Ein engerer Spread wird öfter ausgeführt, verdient pro Ausführung weniger und leidet stärker, wenn der Preis springt."
+        },
+        "arb": {
+          "latency": "Latenz",
+          "gap": "Differenz jetzt",
+          "cost": "Gebührenkosten",
+          "caught": "Erfasst",
+          "missed": "Verpasst",
+          "hint": "Mit mehr Latenz schließt sich die Differenz, bevor die Order ankommt."
+        },
+        "tri": {
+          "gap": "Verzerrung",
+          "breakeven": "Break-even",
+          "result": "Zyklusergebnis",
+          "hint": "Der Zyklus spielt Szenarien selbst durch. Im Simulator steuern Sie ihn.",
+          "open": "Simulator öffnen"
+        },
+        "ai": {
+          "regime": "Regime",
+          "confidence": "Konfidenz",
+          "spread": "Spread",
+          "size": "Größe",
+          "shock": "Volatilität auslösen",
+          "regimes": [
+            "Seitwärts",
+            "Trend",
+            "Volatil"
+          ],
+          "hint": "Klicken Sie auf die Wolke, um einen Schock auszulösen."
+        },
+        "sim": {
+          "drag": "Ziehen Sie das Dreieck nach oben oder unten, um die Verzerrung zu ändern."
+        },
+        "ven": {
+          "latency": "Latenz",
+          "strategies": "Strategien",
+          "drag": "Ziehen, um den Globus zu drehen, eine Börse anklicken",
+          "positions": "Positionen auf dem Globus und Verkehr sind illustrativ."
+        }
       }
     },
     "toasts": {
@@ -1874,6 +2162,54 @@ export const translations: Translations = {
         "horizon": "事件视界",
         "timeline": "章节",
         "drag": "拖动旋转 Z"
+      },
+      "lab": {
+        "live": "实时模拟",
+        "drag": "拖动旋转",
+        "mm": {
+          "spread": "报价价差",
+          "fills": "每分钟成交",
+          "inventory": "库存",
+          "pnl": "结果",
+          "hint": "价差越窄成交越多，但每笔赚得更少，价格跳动时损失也更大。"
+        },
+        "arb": {
+          "latency": "延迟",
+          "gap": "当前价差",
+          "cost": "手续费成本",
+          "caught": "已捕获",
+          "missed": "已错过",
+          "hint": "延迟越高，价差越可能在订单到达前就已消失。"
+        },
+        "tri": {
+          "gap": "偏离",
+          "breakeven": "盈亏平衡",
+          "result": "循环结果",
+          "hint": "循环会自动演示不同场景。在模拟器中由你控制。",
+          "open": "打开模拟器"
+        },
+        "ai": {
+          "regime": "市场状态",
+          "confidence": "置信度",
+          "spread": "价差",
+          "size": "订单规模",
+          "shock": "注入波动",
+          "regimes": [
+            "震荡",
+            "趋势",
+            "高波动"
+          ],
+          "hint": "点击点云以触发冲击。"
+        },
+        "sim": {
+          "drag": "上下拖动三角形以改变偏离。"
+        },
+        "ven": {
+          "latency": "延迟",
+          "strategies": "策略",
+          "drag": "拖动旋转地球，点击交易所",
+          "positions": "地球上的位置和流量仅为示意。"
+        }
       }
     },
     "toasts": {
@@ -2145,6 +2481,54 @@ export const translations: Translations = {
         "horizon": "事象の地平面",
         "timeline": "チャプター",
         "drag": "ドラッグで Z を回転"
+      },
+      "lab": {
+        "live": "ライブシミュレーション",
+        "drag": "ドラッグで回転",
+        "mm": {
+          "spread": "提示スプレッド",
+          "fills": "毎分の約定数",
+          "inventory": "在庫",
+          "pnl": "結果",
+          "hint": "スプレッドが狭いほど約定は増えますが、1回あたりの利益は減り、価格が跳ねたときの損失も大きくなります。"
+        },
+        "arb": {
+          "latency": "レイテンシ",
+          "gap": "現在の価格差",
+          "cost": "手数料コスト",
+          "caught": "獲得",
+          "missed": "逃した機会",
+          "hint": "レイテンシが大きいほど、注文が届く前に価格差が閉じてしまいます。"
+        },
+        "tri": {
+          "gap": "価格のゆがみ",
+          "breakeven": "損益分岐",
+          "result": "サイクルの結果",
+          "hint": "サイクルは自動でシナリオを再生します。シミュレーターでは自分で操作できます。",
+          "open": "シミュレーターを開く"
+        },
+        "ai": {
+          "regime": "レジーム",
+          "confidence": "確信度",
+          "spread": "スプレッド",
+          "size": "注文サイズ",
+          "shock": "ボラティリティを注入",
+          "regimes": [
+            "レンジ",
+            "トレンド",
+            "高ボラティリティ"
+          ],
+          "hint": "クラウドをクリックするとショックが起きます。"
+        },
+        "sim": {
+          "drag": "三角形を上下にドラッグしてゆがみを変えます。"
+        },
+        "ven": {
+          "latency": "レイテンシ",
+          "strategies": "戦略",
+          "drag": "ドラッグで地球を回転、取引所をクリック",
+          "positions": "地球上の位置とトラフィックはイメージです。"
+        }
       }
     },
     "toasts": {

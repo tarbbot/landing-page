@@ -5,6 +5,12 @@ import { makeGalaxy } from './galaxy';
 import { makeBlackHole } from './blackhole';
 import { makeCandles, makeCore, makeStars, makeWarp } from './props';
 import { markZ, wordZ, zMetrics } from './glyphs';
+import { Instrument, Readout } from './inst';
+import { makeMarketMaker } from './mm';
+import { makeArbitrage } from './arb';
+import { makeTriangle } from './tri';
+import { makeRegime } from './regime';
+import { makeGlobe } from './globe';
 
 export interface WorldOpts {
   stage: HTMLElement; // fixed full-screen host: the WebGL canvas and the CSS3D layer go in here
@@ -12,12 +18,17 @@ export interface WorldOpts {
   panels: HTMLElement[]; // one DOM panel per stop
   calm: boolean; // prefers-reduced-motion: no flight, one frame per change
   startAt: number; // stop the page was opened on
+  locale: () => string;
   onFeed?: () => void;
+  // a few times a second: the live numbers of the instrument at the current stop
+  onReadout?: (stop: number, data: Readout) => void;
 }
 
 export interface World {
   setTarget: (P: number) => void;
   setFooter: (f: number) => void;
+  // a control in a panel talks to that chapter's instrument
+  setParam: (stop: number, key: string, value: number | string) => void;
   dispose: () => void;
 }
 
@@ -33,7 +44,7 @@ const TINTS: [number, number, number][] = [
   [182, 255, 59], [255, 60, 207], [34, 230, 255], [139, 92, 246], [255, 60, 207],
 ];
 
-const INTERACTIVE = 'a,button,input,select,textarea,label,[role="button"],[role="slider"],.ven-filters,.cine-hud';
+const INTERACTIVE = 'a,button,input,select,textarea,label,[role="button"],[role="slider"],.lab-filters,.lab,.cine-hud';
 
 export const createWorld = (o: WorldOpts): World => {
   const { stage, root, panels, calm } = o;
@@ -70,6 +81,7 @@ export const createWorld = (o: WorldOpts): World => {
   const warp = makeWarp(small ? 500 : 1100);
   const core = makeCore();
   scene.add(stars.points, hole.group, galaxy.points, candles.mesh, warp.lines, core.group);
+
   // the first Z sample may use a fallback font: redo it once Space Grotesk is in
   // where the Z of the ZNIT.IO wordmark is in the footer: measured from the text range of its first letter
   let zm = zMetrics();
@@ -105,6 +117,37 @@ export const createWorld = (o: WorldOpts): World => {
 
   // ---------- layout ----------
   let L: Layout = makeLayout(window.innerWidth, window.innerHeight);
+
+  // the chapter instruments, by stop
+  const px = () => L.D1;
+  const dpr = () => (gl ? gl.getPixelRatio() : 1);
+  const inst: Record<number, Instrument> = {
+    2: makeMarketMaker(px, dpr),
+    3: makeArbitrage(),
+    4: makeTriangle({ auto: true, px, dpr, locale: o.locale }),
+    5: makeRegime(px, dpr),
+    6: makeTriangle({ auto: false, px, dpr, locale: o.locale }),
+    7: makeGlobe(px, dpr, small),
+  };
+  // the angle each instrument is seen from: the canyon from above, the books from the side, and so on
+  const TILT: Record<number, THREE.Euler> = {
+    2: new THREE.Euler(-0.95, -0.38, 0, 'YXZ'),
+    3: new THREE.Euler(-0.16, -0.5, 0, 'YXZ'),
+    4: new THREE.Euler(-0.12, 0.18, 0, 'YXZ'),
+    5: new THREE.Euler(0.22, -0.55, 0, 'YXZ'),
+    6: new THREE.Euler(-0.12, -0.2, 0, 'YXZ'),
+    7: new THREE.Euler(0, 0, 0, 'YXZ'),
+  };
+  const instYaw: Record<number, number> = {};
+  const instKeys = Object.keys(inst).map(Number);
+  instKeys.forEach((k) => {
+    instYaw[k] = 0;
+    inst[k].group.visible = false;
+    scene.add(inst[k].group);
+  });
+  const instQ = new THREE.Quaternion();
+  const instE = new THREE.Euler();
+  let readAt = 0;
   const logoEl = document.querySelector<HTMLElement>('.nav-logo');
   const logo = { x: 0, y: 0, half: 0, ok: false };
 
@@ -155,6 +198,14 @@ export const createWorld = (o: WorldOpts): World => {
     core.group.position.copy(L.ring.center);
     core.group.scale.setScalar(0.2 * S);
     core.orbit.scale.setScalar((L.ring.R * 0.78) / (0.2 * S));
+    // at the camera's height the orbit reads as a line across the instruments: the ring chapters do without it
+    core.orbit.visible = false;
+    instKeys.forEach((k) => {
+      const sl = L.slots[k];
+      if (!sl) return;
+      inst[k].group.position.copy(sl.center);
+      inst[k].group.scale.setScalar(sl.scale);
+    });
     const mark = logoEl?.querySelector('svg')?.getBoundingClientRect();
     logo.ok = !!mark && mark.width > 0 && !small;
     if (mark && logo.ok) {
@@ -367,6 +418,26 @@ export const createWorld = (o: WorldOpts): World => {
     warp.uniforms.u_len.value = Math.min(speed * 0.09, 1.1 * S);
     warp.lines.visible = warp.uniforms.u_on.value > 0.01;
 
+    // ---------- instruments: alive near their chapter, read out at it ----------
+    instKeys.forEach((k) => {
+      const it = inst[k];
+      const sl = L.slots[k];
+      const d = Math.abs(P - k);
+      const act = gl && sl ? 1 - sstep(0.35, 1.25, d) : 0;
+      if (!dragI || dragI !== k) instYaw[k] *= Math.exp(-dt * 1.6);
+      if (sl && act > 0.01) {
+        const t = TILT[k];
+        instE.set(t.x + (calm ? 0 : Math.sin(time * 0.23 + k) * 0.025), t.y + instYaw[k] + (calm ? 0 : Math.sin(time * 0.17 + k) * 0.05), t.z, 'YXZ');
+        it.group.quaternion.copy(sl.quat).multiply(instQ.setFromEuler(instE));
+      }
+      it.update(dt, time, act, camera);
+    });
+    if (o.onReadout && (calm || now - readAt > 200)) {
+      readAt = now;
+      const k = Math.round(target);
+      if (inst[k] && Math.abs(P - k) < 0.6) o.onReadout(k, inst[k].readout());
+    }
+
     if (gl) gl.render(scene, camera);
     css.render(cssScene, camera);
 
@@ -396,32 +467,55 @@ export const createWorld = (o: WorldOpts): World => {
   };
 
   // ---------- input ----------
+  const instAt = () => {
+    const k = Math.round(target);
+    return inst[k] && Math.abs(P - k) < 0.35 ? k : 0;
+  };
   const onMove = (ev: PointerEvent) => {
-    if (ev.pointerType === 'touch') return;
-    mouse.tx = (ev.clientX / L.W) * 2 - 1;
-    mouse.ty = -((ev.clientY / L.H) * 2 - 1);
+    const touch = ev.pointerType === 'touch';
     if (drag.on) {
       const dx = ev.clientX - drag.x;
+      const dy = touch ? 0 : ev.clientY - drag.y;
       drag.x = ev.clientX;
-      if (Math.abs(ev.clientX - drag.x0) > 6) drag.moved = true;
-      vSpin = clamp(vSpin * 0.6 + (dx / L.W) * 60, -9, 9);
+      drag.y = ev.clientY;
+      if (Math.abs(ev.clientX - drag.x0) > 6 || Math.abs(ev.clientY - drag.y0) > 6) drag.moved = true;
+      if (dragI) {
+        const it = inst[dragI];
+        if (!it.drag?.(dx / L.W, dy / L.H) && it.tilts) instYaw[dragI] = clamp(instYaw[dragI] + (dx / L.W) * 3.2, -0.9, 0.9);
+        if (calm) redraw();
+      } else if (!touch) vSpin = clamp(vSpin * 0.6 + (dx / L.W) * 60, -9, 9);
     }
+    if (touch) return;
+    mouse.tx = (ev.clientX / L.W) * 2 - 1;
+    mouse.ty = -((ev.clientY / L.H) * 2 - 1);
+    const k = instAt();
+    if (k && !drag.on && !(ev.target as HTMLElement).closest?.(INTERACTIVE)) inst[k].hover?.(mouse.tx, mouse.ty, camera);
   };
   const onLeave = () => {
     mouse.tx = mouse.ty = 9;
   };
-  const drag = { on: false, x: 0, x0: 0, moved: false };
+  const drag = { on: false, x: 0, x0: 0, y: 0, y0: 0, moved: false };
+  let dragI = 0;
   const onDown = (ev: PointerEvent) => {
     if ((ev.target as HTMLElement).closest?.(INTERACTIVE)) return;
-    drag.on = ev.pointerType !== 'touch';
+    dragI = instAt();
+    drag.on = ev.pointerType !== 'touch' || !!dragI;
     drag.x = drag.x0 = ev.clientX;
+    drag.y = drag.y0 = ev.clientY;
     drag.moved = false;
     spinTarget = P < 0.6 ? 'g' : P > 9.3 ? 'z' : 'c';
   };
   const onUp = (ev: PointerEvent) => {
     const wasDrag = drag.on && drag.moved;
     drag.on = false;
+    const k = dragI;
+    dragI = 0;
     if (wasDrag || (ev.target as HTMLElement).closest?.(INTERACTIVE)) return;
+    if (k && inst[k].tap) {
+      const hit = inst[k].tap?.((ev.clientX / L.W) * 2 - 1, -((ev.clientY / L.H) * 2 - 1), camera);
+      if (calm) redraw();
+      if (hit) return;
+    }
     if (Math.abs(P - 1) < 0.4) {
       fed = Math.min(0.45, fed + 0.09);
       pulse = 1;
@@ -462,6 +556,10 @@ export const createWorld = (o: WorldOpts): World => {
       footer = next;
       if (calm) redraw();
     },
+    setParam: (stop, key, value) => {
+      inst[stop]?.set?.(key, value);
+      if (calm) redraw();
+    },
     setTarget: (t: number) => {
       target = clamp(t, 0, N_STOPS - 1);
       if (calm) redraw();
@@ -476,6 +574,10 @@ export const createWorld = (o: WorldOpts): World => {
       document.documentElement.classList.remove('cine-has-gl');
       if (logoEl) logoEl.style.opacity = '';
       objects.forEach((obj) => cssScene.remove(obj));
+      instKeys.forEach((k) => {
+        scene.remove(inst[k].group);
+        inst[k].dispose();
+      });
       scene.traverse((ob) => {
         const m = ob as THREE.Mesh;
         m.geometry?.dispose();

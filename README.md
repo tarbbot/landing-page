@@ -84,17 +84,18 @@ landing-page/
         blackhole.ts       horizonte, disco de acreção, anel de fótons
         props.ts           velas descendo, estrelas, túnel de esporos, núcleo do anel
         glyphs.ts          amostragem do Z (wordmark e logo)
+        inst.ts            base dos instrumentos 3D: interface, rótulos, pontos, linhas, fade
+        mm.ts              market making: cânion de liquidez (livro de ofertas no tempo)
+        arb.ts             arbitragem simples: dois livros frente a frente, latência
+        tri.ts             arbitragem triangular e simulador: triângulo USDT, BTC, ETH
+        regime.ts          modelos adaptativos: espaço de regimes e superfície de decisão
+        globe.ts           exchanges: globo de pontos com tráfego de ordens
         cinema.css         layout dos painéis, HUD, flash, faixas de cinema, mobile
       CyberBackground.tsx  fundo de malha 2D (somente fora da landing)
       Footer.tsx, Login.tsx, DashboardSelector.tsx, LanguageSelector.tsx
       brand/ZMark.tsx      logotipo (Z)
       landing/
         HeroBot.tsx        gráfico de velas do hero (ZNIT.CORE)
-        Diagrams.tsx       reexporta as 4 cenas das estratégias
-        MarketMakerScene.tsx, ArbitrageScene.tsx, TriangularArb.tsx, NeuralScene.tsx
-        scene.tsx          casca comum das cenas (escala, pausa, movimento reduzido)
-        Simulator.tsx      simulador de ciclo triangular
-        Venues.tsx         cena "Onde nossos bots operam"
         fx.tsx             Scramble, Counter, useReveal, useInView, reducedMotion
         Manifesto.tsx, BlackHole.tsx   versão 2D antiga do manifesto (sem uso)
       ui/                  componentes shadcn/Radix (usados fora da landing)
@@ -124,8 +125,8 @@ A página não desce: o visitante fica dentro de uma cena 3D e cada gesto leva a
 | --- | --- | --- |
 | 0 | `top` | Galáxia em espiral girando, velas caindo ao fundo, painel ZNIT.CORE. Arrastar gira a galáxia; algumas partículas desenham o logo do header |
 | 1 | `manifesto` | Buraco negro com lente gravitacional; as partículas espiralam e são engolidas; o manifesto acende palavra por palavra; clicar alimenta o buraco |
-| 2 a 5 | `strategies`, `strategy-2`, `strategy-3`, `strategy-4` | A câmera atravessa o horizonte (clarão e túnel de esporos) e chega a um anel: gira 90° por estratégia em volta de um núcleo, com colunas de velas descendo |
-| 6, 7 | `simulator`, `venues` | A câmera sobe para um deck e desliza lateralmente entre os dois |
+| 2 a 5 | `strategies`, `strategy-2`, `strategy-3`, `strategy-4` | A câmera atravessa o horizonte (clarão e túnel de esporos) e chega a um anel: gira 90° por estratégia, com colunas de velas descendo. Cada estratégia tem um instrumento 3D ao lado do texto (veja abaixo) |
+| 6, 7 | `simulator`, `venues` | A câmera sobe para um deck e desliza lateralmente entre os dois: o triângulo controlável e o globo das exchanges |
 | 8 | `process` | Uma luz percorre as quatro etapas, que acendem em ordem |
 | 9 | `why` | Seis motivos entram em cascata |
 | 10 | `start` | As partículas preenchem um Z 3D de baixo para cima; arrastar gira o Z |
@@ -155,6 +156,23 @@ A lente gravitacional e o cursor agem em espaço de tela, depois da projeção. 
 ### Buraco negro (`blackhole.ts`)
 
 Dois quads virados para a câmera no mesmo ponto: o horizonte, opaco e gravando profundidade (esconde as partículas que estão atrás dele), e a luz, aditiva e procedural (anel de fótons, disco inclinado com brilho Doppler e a parte de trás do disco lenteada por cima). Ele some pouco antes da câmera atravessá-lo; o clarão cobre a travessia.
+
+### Instrumentos dos capítulos (`inst.ts` e módulos)
+
+Os capítulos 2 a 7 têm um painel com o texto e um console ao vivo à esquerda e, à direita, um instrumento em WebGL que fica no mundo, um pouco atrás do painel (`slots` em `layout.ts`). Tudo é simulado e marcado como simulação.
+
+| Capítulo | Módulo | O que mostra | Controle |
+| --- | --- | --- | --- |
+| Market making | `mm.ts` | Livro de ofertas no tempo como relevo de calor (preço, tempo, tamanho), preço médio, cotações de compra e venda do bot, faíscas em cada execução, escada do livro atual | Spread cotado: menor executa mais, ganha menos por execução e sofre mais com saltos |
+| Arbitragem simples | `arb.ts` | Dois livros (A e B) no mesmo eixo de preço, faixa de custo das taxas, diferença atual, feixes das duas pernas, histórico da diferença em profundidade | Latência: a diferença fecha sozinha, então um bot lento chega tarde |
+| Arbitragem triangular | `tri.ts` (`auto`) | USDT, BTC e ETH no espaço, um pacote de capital percorrendo o ciclo, mordidas das taxas, última aresta curvada pela distorção, resultado no centro | Roda cenários sozinho |
+| Modelos adaptativos | `regime.ts` | Leituras de mercado agrupadas em regimes (lateral, tendência, volátil), sonda do estado atual, superfície de decisão, parâmetros do bot | Botão ou clique injeta um choque de volatilidade |
+| Simulador | `tri.ts` | O mesmo triângulo, controlado; a conta é a mesma de `cycleMath` | Capital, distorção e taxa no console; arrastar o triângulo na vertical muda a distorção |
+| Exchanges | `globe.ts` | Globo de pontos (continentes por polígonos aproximados), cinco exchanges, núcleo Znit em órbita, arcos de ordens por estratégia. Posições ilustrativas | Arrastar gira o globo; clicar numa exchange (no globo ou na lista) vira o globo para ela; filtro por estratégia |
+
+Cada instrumento implementa `Instrument` (`inst.ts`): `update(dt, time, act, camera)`, onde `act` (0 a 1) é a proximidade da câmera, e opcionalmente `set`, `drag`, `tap` e `hover`. Em `world.ts`, um controle do painel chama `world.setParam(capítulo, chave, valor)`, e algumas vezes por segundo `onReadout` entrega ao `Cinema.tsx` os números do instrumento atual. Arrastar inclina os instrumentos, que voltam sozinhos (o globo gira em vez disso). Fora do alcance da câmera eles não simulam nem desenham.
+
+Para trocar o instrumento de um capítulo: crie o módulo com a interface `Instrument`, registre-o em `inst` e o ângulo em `TILT` de `world.ts`, e o console no painel correspondente de `Cinema.tsx`. Palavras para o leitor ficam no DOM; em 3D, só números e tickers.
 
 ### Velas, estrelas, túnel e núcleo (`props.ts`)
 
@@ -202,7 +220,7 @@ Padrões que valem para qualquer efeito novo:
 - **Tudo no shader ou em instancing**: partículas, velas, túnel e buraco negro não têm custo de CPU por elemento. Nenhuma alocação por quadro.
 - **Escritas mínimas no DOM**: opacidade, `is-here`, `inert` e variáveis CSS só são escritas quando mudam.
 - **DPR do WebGL limitado** a 1,5 (1,25 no mobile).
-- **Canvas com espaço de design fixo** (480 x 360) nas cenas de estratégia, pausadas fora da tela por `IntersectionObserver` (o painel oculto conta como fora da tela). Animações CSS de painéis que não são o atual ficam pausadas.
+- **Instrumentos só perto da câmera**: simulam e desenham apenas a menos de um capítulo e pouco de distância; os números do console são lidos 5 vezes por segundo. Animações CSS de painéis que não são o atual ficam pausadas.
 - **Movimento reduzido**: sem voo, sem mola, sem clarão nem faixas; a câmera troca de capítulo direto e cada mudança desenha um único quadro.
 - **Sem WebGL**: a camada CSS3D funciona sozinha (não depende de WebGL) e o fundo fica no gradiente do palco.
 - O bundle inclui three.js (cerca de 150 kB gzip). Avalie desempenho em GPU real; renderização por software (headless) é muito lenta.
@@ -248,33 +266,11 @@ Páginas com JavaScript desligado e rastreadores precisam do conteúdo real, por
 
 Edite a chave em `src/i18n/translations.ts`, em todos os idiomas. O texto no HTML pré-renderizado também vem desse arquivo.
 
-### Adicionar uma estratégia ou trocar a cena de uma delas
+### Adicionar uma estratégia ou trocar o instrumento de uma delas
 
-1. Texto: `landing.strategies.items` (título, descrição, tags) nos 8 idiomas.
-2. Cena: crie `NovaCena.tsx` em `components/landing/` usando `SceneCanvas`:
-
-```tsx
-import React from 'react';
-import { useLanguage } from '../../i18n/LanguageContext';
-import { SceneCanvas, SceneDraw, CY } from './scene';
-
-const make = (): SceneDraw => {
-  let clock = 0; // estado da cena vive no closure
-  return (ctx, now, dt, ui) => {
-    clock += dt;
-    ui.text('TÍTULO', 20, 40, 10.5, CY, 'left', 700); // rótulos passam por ui.L('chave') para i18n
-    // desenhe em um espaço de 480 x 360
-  };
-};
-
-const NovaCena: React.FC<{ active?: boolean }> = ({ active }) => {
-  const { t } = useLanguage();
-  return <SceneCanvas make={make} active={active} label={t('landing.diagrams.altNova')} />;
-};
-export default NovaCena;
-```
-
-3. Exporte em `Diagrams.tsx` e inclua o componente na lista `DIAGRAMS` de `cinema/Cinema.tsx` (a ordem é a das estratégias). O anel tem quatro posições: para mudar a quantidade, ajuste `STOPS`, `RING_LAST` e o laço do anel em `layout.ts`.
+1. Texto: `landing.strategies.items` (título, descrição, tags) nos 8 idiomas; rótulos do console em `landing.lab`.
+2. Instrumento: veja "Instrumentos dos capítulos" acima.
+3. O anel tem quatro posições: para mudar a quantidade, ajuste `STOPS`, `RING_LAST`, o laço do anel e `slots` em `layout.ts`.
 
 ### Adicionar uma seção
 

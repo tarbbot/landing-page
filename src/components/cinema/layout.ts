@@ -45,6 +45,8 @@ export interface Layout {
   zmark: { center: THREE.Vector3; half: number; rot: THREE.Matrix3 };
   cloud: { center: THREE.Vector3; half: THREE.Vector3 };
   rain: { center: THREE.Vector3; radius: number; height: number }[];
+  // where each chapter's 3D instrument sits: beside its panel, a little behind it
+  slots: Record<number, { center: THREE.Vector3; quat: THREE.Quaternion; scale: number }>;
 }
 
 const quatOf = (yaw: number, pitch = 0, roll = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ'));
@@ -118,7 +120,27 @@ export const makeLayout = (W: number, H: number): Layout => {
     { center: look9.clone().add(v(-0.8 * W, 0, -1.4 * S)), radius: 0.3 * S, height: 3 * S },
   ];
 
+  // instruments: on the right of the panel's text on wide screens, above it on narrow ones.
+  // Offsets and sizes are given in screen pixels at rest and scaled to the slot's depth.
+  const slot = (i: number, globe = false) => {
+    const s = stops[i];
+    const depth = 0.3 * S;
+    const k = (D1 + depth) / D1;
+    const ox = narrow ? 0 : 0.235 * W;
+    const oy = narrow ? 0.2 * H : -0.02 * H;
+    const half = narrow ? Math.min(0.4 * W, (globe ? 0.17 : 0.19) * H) : Math.min(0.23 * W, (globe ? 0.26 : 0.34) * H);
+    const center = s.look
+      .clone()
+      .add(new THREE.Vector3(ox * k, oy * k, 0).applyQuaternion(s.quat))
+      .addScaledVector(fwdOf(s.quat), depth);
+    return { center, quat: s.quat.clone(), scale: half * k };
+  };
+  const slots: Layout['slots'] = {};
+  [2, 3, 4, 5, 6].forEach((i) => (slots[i] = slot(i)));
+  slots[7] = slot(7, true);
+
   return {
+    slots,
     W,
     H,
     S,
