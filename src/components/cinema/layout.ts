@@ -109,9 +109,13 @@ export const makeLayout = (W: number, H: number): Layout => {
   box.expandByScalar(1.4 * S);
   const cloud = { center: box.getCenter(new THREE.Vector3()), half: box.getSize(new THREE.Vector3()).multiplyScalar(0.5) };
 
+  // the two hero columns must not fall across the hero's text: the left one stays just outside the frame, so it
+  // only passes by as the camera dives; the right one sits behind the console card, or outside the frame on
+  // narrow screens where the text runs the full width.
+  const offFrame = (depth: number, radius: number) => (0.5 * W) / (D1 / (D1 + depth)) + radius * 1.2;
   const rain = [
-    { center: v(-0.62 * W, -0.1 * S, -2.6 * S), radius: 0.22 * S, height: 2.6 * S },
-    { center: v(0.75 * W, 0.1 * S, -3.4 * S), radius: 0.25 * S, height: 2.8 * S },
+    { center: v(-offFrame(2.6 * S, 0.22 * S), -0.1 * S, -2.6 * S), radius: 0.22 * S, height: 2.6 * S },
+    { center: v(narrow ? offFrame(3.4 * S, 0.25 * S) : 0.75 * W, 0.1 * S, -3.4 * S), radius: 0.25 * S, height: 2.8 * S },
     ...[0, 1, 2, 3].map((k) => {
       const a = Math.PI / 4 + (k * Math.PI) / 2;
       return { center: ring.clone().add(v(Math.sin(a) * R * 0.78, 0, -Math.cos(a) * R * 0.78)), radius: 0.2 * S, height: 3.2 * S };
