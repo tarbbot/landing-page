@@ -64,6 +64,9 @@ code {
   background:
     radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+  /* keep the header logo out of the vignette: in the corner it would darken the particle mark by half */
+  -webkit-mask-image: radial-gradient(circle 80px at max(46px, calc(50% - 594px)) 40px, transparent 35%, #000 100%);
+  mask-image: radial-gradient(circle 80px at max(46px, calc(50% - 594px)) 40px, transparent 35%, #000 100%);
 }
 
 /* Animated background particles - Clean & Sharp */

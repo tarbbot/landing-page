@@ -8,16 +8,21 @@ import { Users, Zap, Activity, LogOut } from "lucide-react";
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
-import LandingPage from './components/LandingPage';
+import Cinema from './components/cinema/Cinema';
 import { isLandingPath, LANG_CODES, LANG_PATH } from './i18n/locales';
 import ZMark from './components/brand/ZMark';
 import DashboardSelector from './components/DashboardSelector';
 import CyberBackground from './components/CyberBackground';
-import GalaxyLayer from './components/GalaxyLayer';
 import "./App.css";
 import "./nav.css";
 import './amplifyConfig';
 import { signInWithRedirect, signIn } from 'aws-amplify/auth';
+
+// The 2D grid background belongs to the app pages; the landing is a 3D film with its own stage.
+const PageBackground: React.FC = () => {
+  const { pathname } = useLocation();
+  return isLandingPath(pathname) ? null : <CyberBackground />;
+};
 
 // Navigation Component
 const Navigation: React.FC = () => {
@@ -765,8 +770,7 @@ function AppContent() {
 
   return (
       <div className="App">
-        <CyberBackground />
-        <GalaxyLayer />
+        <PageBackground />
         
         <>
           <ScrollToTop />
@@ -775,7 +779,7 @@ function AppContent() {
           <main id="main" tabIndex={-1} className="relative z-10">
             <Routes>
               {LANG_CODES.map((c) => (
-                <Route key={c} path={LANG_PATH[c]} element={<LandingPage />} />
+                <Route key={c} path={LANG_PATH[c]} element={<Cinema />} />
               ))}
               <Route path="/dashboard-selector" element={<DashboardSelector />} />
             </Routes>

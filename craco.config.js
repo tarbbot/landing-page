@@ -66,4 +66,17 @@ module.exports = {
       return webpackConfig;
     },
   },
+  // The landing shows and hides canvas panels as its camera moves; browsers report the harmless
+  // "ResizeObserver loop" notice for that, which the dev overlay would otherwise show as a crash.
+  devServer: (devServerConfig) => {
+    devServerConfig.client = {
+      ...(devServerConfig.client || {}),
+      overlay: {
+        errors: true,
+        warnings: false,
+        runtimeErrors: (error) => !/ResizeObserver loop/.test(String(error && error.message)),
+      },
+    };
+    return devServerConfig;
+  },
 };
