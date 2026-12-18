@@ -71,8 +71,8 @@ export const makeArbitrage = (): Instrument => {
   });
   const la = label(0.11, { weight: 700 });
   const lb = label(0.11, { weight: 700 });
-  la.set('A', '#22e6ff');
-  lb.set('B', '#ff3ccf');
+  la.set('A', '#36e0ee');
+  lb.set('B', '#f0616d');
   la.sprite.position.set(XA - 0.32, 0.86, 0);
   lb.sprite.position.set(XB + 0.32, 0.86, 0);
   [la, lb].forEach((l) => {
@@ -184,7 +184,7 @@ export const makeArbitrage = (): Instrument => {
     costTick.pos.set([0.09, y0, 0.02, 0.09, y0 + COST * SY, 0.02]);
     costTick.commit();
     costTick.mat.opacity = 0.9 * fadeA;
-    gapLabel.set(`${g >= 0 ? '+' : ''}${g.toFixed(1)} bps`, open ? '#b6ff3b' : '#a9a6c6');
+    gapLabel.set(`${g >= 0 ? '+' : ''}${g.toFixed(1)} bps`, open ? '#3ddc97' : '#9aa3ab');
     gapLabel.sprite.position.set(0, Math.max(y1, y0 + COST * SY) + 0.08, 0.05);
 
     beamLines.forEach((l, i) => {

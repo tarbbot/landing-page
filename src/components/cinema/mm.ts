@@ -48,9 +48,9 @@ const TERRAIN_FS = /* glsl */ `
   varying float v_row;
   varying float v_col;
   vec3 heat(float x) {
-    vec3 a = vec3(0.04, 0.03, 0.12);
-    vec3 b = vec3(0.33, 0.16, 0.72);
-    vec3 c = vec3(0.13, 0.78, 0.95);
+    vec3 a = vec3(0.03, 0.04, 0.05);
+    vec3 b = vec3(0.12, 0.22, 0.27);
+    vec3 c = vec3(0.21, 0.86, 0.92);
     vec3 d = vec3(0.96, 0.98, 1.0);
     if (x < 0.35) return mix(a, b, x / 0.35);
     if (x < 0.72) return mix(b, c, (x - 0.35) / 0.37);
@@ -61,11 +61,11 @@ const TERRAIN_FS = /* glsl */ `
     // price ticks and time slices etched into the terrain
     float rl = smoothstep(0.08, 0.0, abs(fract(v_row / 5.0) - 0.5) - 0.42);
     float cl = smoothstep(0.06, 0.0, abs(fract(v_col / 10.0) - 0.5) - 0.44);
-    col += vec3(0.12, 0.1, 0.25) * max(rl, cl) * 0.5;
-    // bids under the mid lean cyan, asks above lean magenta
+    col += vec3(0.1, 0.12, 0.14) * max(rl, cl) * 0.5;
+    // bids under the mid lean cyan, asks above lean red
     float side = clamp((v_row - u_mid) * 0.25, -1.0, 1.0);
     col = mix(col, col * vec3(0.8, 1.05, 1.1), clamp(-side, 0.0, 1.0) * 0.4);
-    col = mix(col, col * vec3(1.15, 0.8, 1.05), clamp(side, 0.0, 1.0) * 0.4);
+    col = mix(col, col * vec3(1.12, 0.86, 0.86), clamp(side, 0.0, 1.0) * 0.4);
     float a = smoothstep(0.0, 0.22, v_age) * (0.5 + 0.5 * smoothstep(0.02, 0.4, v_l));
     gl_FragColor = vec4(col, a * u_on);
   }
@@ -145,7 +145,7 @@ export const makeMarketMaker = (px: () => number, dpr: () => number): Instrument
   ladder.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ROWS * 3), 3);
   ladder.frustumCulled = false;
   group.add(ladder);
-  const nowLine = dynLine(2, new THREE.Color('#8b5cf6'), 0.6);
+  const nowLine = dynLine(2, new THREE.Color('#6b7680'), 0.6);
   fade.add(nowLine.mat);
   group.add(nowLine.line);
   nowLine.pos.set([X1 + 0.02, -YH, 0, X1 + 0.02, YH, 0]);

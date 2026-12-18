@@ -80,7 +80,7 @@ export const makeRegime = (px: () => number, dpr: () => number): Instrument => {
       const x = base[i * 3];
       const z = base[i * 3 + 2];
       let h = 0;
-      c.setRGB(0.12, 0.08, 0.3);
+      c.setRGB(0.09, 0.11, 0.13);
       for (let k = 0; k < 3; k++) {
         const dx = x - CENTERS[k].x * 1.1;
         const dz = z - CENTERS[k].z * 1.6;

@@ -82,7 +82,7 @@ export const makeWaterfall = (opts: { px: () => number; dpr: () => number; local
     return { mesh, mat, val, tick, glow: 0 };
   });
   TICK.forEach((t, i) => {
-    cols[i].tick.set(t, '#a9a6c6');
+    cols[i].tick.set(t, '#9aa3ab');
     cols[i].tick.sprite.position.set(XS[i], BASE_Y, 0);
   });
 
@@ -106,7 +106,7 @@ export const makeWaterfall = (opts: { px: () => number; dpr: () => number; local
   const zeroLabel = label(0.036);
   fade.add(zeroLabel.mat);
   group.add(zeroLabel.sprite);
-  zeroLabel.set('0 bps', '#8b5cf6');
+  zeroLabel.set('0 bps', '#6b7680');
 
   // ---------- the packet walking the cascade, and fee dust ----------
   const packet = glowSprite(new THREE.Color('#ffffff'), 0.16, 1);
