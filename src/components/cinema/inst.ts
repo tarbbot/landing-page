@@ -21,11 +21,12 @@ export interface Instrument {
   tilts: boolean;
 }
 
-export const CY = new THREE.Color('#22e6ff');
-export const MG = new THREE.Color('#ff3ccf');
-export const LM = new THREE.Color('#b6ff3b');
-export const VI = new THREE.Color('#8b5cf6');
-export const INK = new THREE.Color('#eef0ff');
+// One accent, one neutral, and green and red only for gains and losses.
+export const CY = new THREE.Color('#36e0ee');
+export const MG = new THREE.Color('#f0616d');
+export const LM = new THREE.Color('#3ddc97');
+export const VI = new THREE.Color('#6b7680');
+export const INK = new THREE.Color('#f2f4f5');
 
 export const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 export const sstep = (a: number, b: number, x: number) => {

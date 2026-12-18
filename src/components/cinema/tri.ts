@@ -211,7 +211,7 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
       n.shock.u.u_r.value = 0.25 + st * 0.7;
       n.shock.u.u_alpha.value = n.shockT < 0.8 ? (1 - st) * 0.9 : 0;
       const reveal = shown > i;
-      n.amt.set(reveal ? amtText(i, [notional, m.btc, m.eth][i]) : '·', reveal ? '#eef0ff' : '#5c5878');
+      n.amt.set(reveal ? amtText(i, [notional, m.btc, m.eth][i]) : '·', reveal ? '#f2f4f5' : '#4a525a');
     });
 
     const done = shown >= 4;
@@ -219,8 +219,8 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
     (prog.u.u_col.value as THREE.Color).copy(done ? close : VI).lerp(new THREE.Color('#ffffff'), resultPulse * 0.4);
     prog.u.u_glow.value = 0.4 + resultPulse * 0.9;
     dial.u.u_rot.value = -time * 0.05;
-    res.set(done ? `${win ? '+' : ''}${fmt(opts.locale(), m.net)} USDT` : '···', done ? (win ? '#b6ff3b' : '#ff3ccf') : '#a9a6c6');
-    resSub.set(`${gap >= 0 ? '+' : ''}${gap} bps · ${fmt(opts.locale(), m.breakeven, 1)} bps`, '#a9a6c6');
+    res.set(done ? `${win ? '+' : ''}${fmt(opts.locale(), m.net)} USDT` : '···', done ? (win ? '#3ddc97' : '#f0616d') : '#9aa3ab');
+    resSub.set(`${gap >= 0 ? '+' : ''}${gap} bps · ${fmt(opts.locale(), m.breakeven, 1)} bps`, '#9aa3ab');
 
     du.forEach((d, i) => {
       dust.pos.set([d.p.x, d.p.y, d.p.z], i * 3);
