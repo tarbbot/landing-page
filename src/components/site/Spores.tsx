@@ -191,15 +191,23 @@ const Spores: React.FC = () => {
     let need = true;
     const mouse = { x: -1e5, y: -1e5, tx: -1e5, ty: -1e5 };
     const t0 = performance.now();
+    let last = t0;
+    let fz = 0; // the Z's fill as shown: it chases the scroll at a capped pace, so a fast scroll still shows the flight
     const frame = (now: number) => {
       raf = 0;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
       const y = window.scrollY;
       // with reduced motion, one still frame with every spore already out
       u.u_time.value = calm ? 30 : (now - t0) / 1000;
       u.u_scroll.value = y;
       const maxY = Math.max(1, document.documentElement.scrollHeight - H);
       const span = Math.min(H * 0.8, maxY);
-      u.u_f.value = foot.ok ? Math.min(1, Math.max(0, (y - (maxY - span)) / span)) : 0;
+      const target = foot.ok ? Math.min(1, Math.max(0, (y - (maxY - span)) / span)) : 0;
+      // about 1.5 s to fill from empty, about 0.8 s to let go
+      const step = target > fz ? 0.65 * dt : 1.25 * dt;
+      fz = calm ? target : fz + Math.max(-step, Math.min(step, target - fz));
+      u.u_f.value = fz;
       u.u_Zc.value.set(foot.x, foot.pageY - y);
       u.u_zs.value = foot.half;
       mouse.x += (mouse.tx - mouse.x) * 0.15;
