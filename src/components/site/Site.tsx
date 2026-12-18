@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Cpu, Lock, Network, Shield, TrendingUp, Zap } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Zap } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { reducedMotion, useReveal } from '../landing/fx';
 import type { Instrument, Readout } from '../cinema/inst';
@@ -13,6 +12,8 @@ import Stage, { StageHandle } from './Stage';
 import Spores from './Spores';
 import Spreads from './Spreads';
 import { siteCopy } from './copy';
+import { Gates, KeyCard, TechCell, useSpotlight } from './Panels';
+import type { MotifKind } from './Motif';
 import './site.css';
 
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -26,14 +27,7 @@ export const SECTIONS = ['strategies', 'technology', 'security', ...(SHOW_SIMULA
 const VENUES = ['Binance', 'OKX', 'Bybit', 'Coinbase', 'Bitfinex'];
 const MARKS: Record<string, string> = { Binance: 'BN', OKX: 'OK', Bybit: 'BY', Coinbase: 'CB', Bitfinex: 'BF' };
 const NOTIONALS = [1000, 10000, 100000];
-const TECH: { key: string; icon: LucideIcon }[] = [
-  { key: 'speed', icon: Zap },
-  { key: 'technology', icon: Cpu },
-  { key: 'performance', icon: TrendingUp },
-  { key: 'transparency', icon: Lock },
-  { key: 'community', icon: Network },
-  { key: 'security', icon: Shield },
-];
+const TECH: MotifKind[] = ['speed', 'technology', 'performance', 'transparency', 'community', 'security'];
 
 // one instrument per strategy, and the angle it is seen from
 type Maker = (px: () => number, dpr: () => number) => Instrument;
@@ -124,6 +118,9 @@ const Site: React.FC = () => {
   }, []);
 
   useReveal(root);
+  const techGrid = useRef<HTMLDivElement>(null);
+  useSpotlight(techGrid);
+  const [keyFocus, setKeyFocus] = useState(-1);
 
   // arriving from another page with a section in the address (footer links)
   useEffect(() => {
@@ -302,13 +299,9 @@ const Site: React.FC = () => {
       <section id="technology" className="zs-sec zs-tone">
         <div className="zs-wrap">
           <Head n={2} kicker={c.tech.kicker} title={c.tech.title} sub={c.tech.sub} />
-          <div className="zs-grid">
-            {TECH.map(({ key, icon: Icon }) => (
-              <article key={key} className="zs-cell rv">
-                <Icon size={20} aria-hidden="true" />
-                <h3>{t(`landing.why.reasons.${key}.title`)}</h3>
-                <p>{t(`landing.why.reasons.${key}.description`)}</p>
-              </article>
+          <div className="zs-grid" ref={techGrid}>
+            {TECH.map((key) => (
+              <TechCell key={key} kind={key} title={String(t(`landing.why.reasons.${key}.title`))} text={String(t(`landing.why.reasons.${key}.description`))} />
             ))}
           </div>
         </div>
@@ -321,25 +314,18 @@ const Site: React.FC = () => {
           <div className="zs-two">
             <div className="zs-panel rv">
               <h3>{c.sec.keysTitle}</h3>
-              <ul className="zs-checks">
-                {c.sec.keys.map((k) => (
-                  <li key={k}>{k}</li>
+              <KeyCard copy={c.sec.card} focus={keyFocus} />
+              <ul className="zs-checks" onPointerLeave={() => setKeyFocus(-1)}>
+                {c.sec.keys.map((k, i) => (
+                  <li key={i} tabIndex={0} className={keyFocus === i ? 'is-hit' : ''} onPointerEnter={() => setKeyFocus(i)} onFocus={() => setKeyFocus(i)} onBlur={() => setKeyFocus(-1)}>
+                    {k}
+                  </li>
                 ))}
               </ul>
             </div>
             <div className="zs-panel rv">
               <h3>{c.sec.gatesTitle}</h3>
-              <ol className="zs-steps">
-                {steps.map((s, i) => (
-                  <li key={s.title}>
-                    <span>{pad(i + 1)}</span>
-                    <div>
-                      <b>{s.title}</b>
-                      <p>{s.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <Gates steps={steps} />
             </div>
           </div>
         </div>

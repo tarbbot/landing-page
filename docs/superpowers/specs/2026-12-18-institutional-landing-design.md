@@ -85,3 +85,12 @@ A landing cinematográfica (spec de 2026-12-10) chama atenção, mas não passa 
 - O header da landing fica transparente no topo e sem desfoque depois de rolar, para os esporos aparecerem saindo do logo. O degradê escuro do hero saiu.
 - A faixa de mercado ao vivo rola continuamente da direita para a esquerda, com bordas esmaecidas, e pausa com o mouse em cima. Com movimento reduzido, fica parada e rola pela barra.
 - A seção de exchanges segue o padrão "Where Wintermute trades": a primeira palavra do título na cor de destaque e um letreiro com os nomes das exchanges em cinza, rolando. São wordmarks em texto, não os logos oficiais.
+
+## Revisão: tecnologia e segurança interativas (2026-12-18)
+
+Adaptado de elementos da wintermute.com: desenhos de pontos animados nos cards, rede de nós que reage ao cursor, texto que se decodifica e linhas que acendem no hover.
+
+- Tecnologia: cada card ganha um desenho vivo em pontos quadrados (`Motif.tsx`), um por tema: pacotes em pistas, livro de ofertas, batimento com blocos de uptime, log de ordens, rede de exchanges ligada ao dashboard e cofre com radar. O cursor acende os pontos por perto; o hover acelera o desenho e decodifica o título (`Decode.tsx`). Uma luz segue o cursor pelas linhas entre os cards.
+- Segurança: um cartão de chave de API (leitura e negociação ligadas, saque travado, IPs permitidos) liga as chaves ao entrar na tela. Passar o mouse num item da lista acende a parte correspondente; o último item revoga a chave e mostra o bot parado.
+- As quatro etapas ficam num trilho que se preenche com o scroll; cada etapa acende quando o preenchimento chega nela.
+- Movimento reduzido: desenhos parados, trilho cheio, sem decodificação.

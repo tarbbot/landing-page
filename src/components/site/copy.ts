@@ -9,7 +9,7 @@ export interface SiteCopy {
   stats: { bots: string; strategies: string; venues: string; volume: string; uptime: string };
   strat: { kicker: string; sub: string; open: string };
   tech: { kicker: string; title: string; sub: string };
-  sec: { kicker: string; title: string; sub: string; keysTitle: string; keys: string[]; gatesTitle: string };
+  sec: { kicker: string; title: string; sub: string; keysTitle: string; keys: string[]; gatesTitle: string; card: { read: string; trade: string; withdraw: string; ip: string; active: string; revoked: string } };
   sim: { kicker: string };
   venues: { kicker: string; strategies: string };
   cta: { title: string; to: string }[];
@@ -41,6 +41,7 @@ const en: SiteCopy = {
       'Revoke a key on the exchange and the bot stops at once.',
     ],
     gatesTitle: 'Every strategy passes the same four gates',
+    card: { read: 'Read', trade: 'Spot trading', withdraw: 'Withdrawals', ip: 'IP allowlist', active: 'Bot running', revoked: 'Key revoked, bot stopped' },
   },
   sim: { kicker: 'Simulator' },
   venues: { kicker: 'Exchanges', strategies: 'Strategies' },
@@ -86,6 +87,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         'Revogue a chave na exchange e o bot para na hora.',
       ],
       gatesTitle: 'Toda estratégia passa pelas mesmas quatro etapas',
+    card: { read: 'Leitura', trade: 'Negociação spot', withdraw: 'Saques', ip: 'IPs permitidos', active: 'Bot rodando', revoked: 'Chave revogada, bot parado' },
     },
     sim: { kicker: 'Simulador' },
     venues: { kicker: 'Exchanges', strategies: 'Estratégias' },
@@ -127,6 +129,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         'Revoca la clave en el exchange y el bot se detiene al instante.',
       ],
       gatesTitle: 'Cada estrategia pasa por las mismas cuatro etapas',
+    card: { read: 'Lectura', trade: 'Trading spot', withdraw: 'Retiros', ip: 'IPs permitidas', active: 'Bot en marcha', revoked: 'Clave revocada, bot detenido' },
     },
     sim: { kicker: 'Simulador' },
     venues: { kicker: 'Exchanges', strategies: 'Estrategias' },
@@ -168,6 +171,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         'Révoquez la clé sur la plateforme et le bot s’arrête aussitôt.',
       ],
       gatesTitle: 'Chaque stratégie passe les quatre mêmes étapes',
+    card: { read: 'Lecture', trade: 'Trading spot', withdraw: 'Retraits', ip: 'IP autorisées', active: 'Bot actif', revoked: 'Clé révoquée, bot arrêté' },
     },
     sim: { kicker: 'Simulateur' },
     venues: { kicker: 'Plateformes', strategies: 'Stratégies' },
@@ -209,6 +213,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         'Widerrufen Sie den Schlüssel an der Börse und der Bot stoppt sofort.',
       ],
       gatesTitle: 'Jede Strategie durchläuft dieselben vier Schritte',
+    card: { read: 'Lesen', trade: 'Spot-Handel', withdraw: 'Auszahlungen', ip: 'IP-Freigabe', active: 'Bot läuft', revoked: 'Schlüssel widerrufen, Bot gestoppt' },
     },
     sim: { kicker: 'Simulator' },
     venues: { kicker: 'Börsen', strategies: 'Strategien' },
@@ -250,6 +255,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         '在交易所撤销密钥，机器人立即停止。',
       ],
       gatesTitle: '每个策略都经过相同的四个关口',
+    card: { read: '读取', trade: '现货交易', withdraw: '提现', ip: 'IP 白名单', active: '机器人运行中', revoked: '密钥已撤销，机器人已停止' },
     },
     sim: { kicker: '模拟器' },
     venues: { kicker: '交易所', strategies: '策略' },
@@ -291,6 +297,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
         '取引所でキーを無効化すれば、ボットはすぐに止まります。',
       ],
       gatesTitle: 'すべての戦略が同じ4つの関門を通ります',
+    card: { read: '読み取り', trade: '現物取引', withdraw: '出金', ip: 'IP 制限', active: 'ボット稼働中', revoked: 'キー失効、ボット停止' },
     },
     sim: { kicker: 'シミュレーター' },
     venues: { kicker: '取引所', strategies: '戦略' },
