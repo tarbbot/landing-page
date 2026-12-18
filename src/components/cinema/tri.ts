@@ -11,7 +11,7 @@ import { CY, Instrument, LM, MG, VI, clamp, disposeGroup, fader, fmt, glowSprite
 const BTC_USDT = 60000;
 const ETH_BTC = 0.05;
 const R = 0.66;
-const CY0 = -0.04;
+const CY0 = -0.165; // centres the loop with its rings vertically
 const V = [90, -30, 210].map((d) => new THREE.Vector3(R * Math.cos((d * Math.PI) / 180), CY0 + R * Math.sin((d * Math.PI) / 180), 0));
 const CENTER = new THREE.Vector3(0, CY0, 0);
 const NAMES = ['USDT', 'BTC', 'ETH'];
@@ -83,12 +83,14 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
       r.mesh.position.copy(p);
       fade.add(r.mat);
     });
-    const name = label(0.072, { weight: 700 });
+    // names and amounts beside each asset, outward, so the loop stays short and fits a wide stage
+    const side = i === 2 ? -1 : 1;
+    const align = side < 0 ? 'right' : 'left';
+    const name = label(0.085, { weight: 700, align });
     name.set(NAMES[i], `#${COLS[i].getHexString()}`);
-    const amt = label(0.058);
-    const up = i === 0 ? 1 : -1;
-    name.sprite.position.copy(p).add(new THREE.Vector3(0, up * 0.24, 0));
-    amt.sprite.position.copy(p).add(new THREE.Vector3(0, up * 0.33, 0));
+    const amt = label(0.068, { align });
+    name.sprite.position.copy(p).add(new THREE.Vector3(side * 0.23, 0.045, 0));
+    amt.sprite.position.copy(p).add(new THREE.Vector3(side * 0.23, -0.05, 0));
     fade.add(core.material as THREE.SpriteMaterial);
     fade.add(name.mat);
     fade.add(amt.mat);
@@ -123,10 +125,10 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
     group.add(r.mesh);
   });
   prog.u.u_rot.value = Math.PI / 2; // the arc starts at the top, where USDT is
-  const res = label(0.085, { weight: 700, font: 'sans' });
+  const res = label(0.11, { weight: 700, font: 'sans' });
   res.sprite.position.copy(CENTER).add(new THREE.Vector3(0, 0.02, 0));
-  const resSub = label(0.042);
-  resSub.sprite.position.copy(CENTER).add(new THREE.Vector3(0, -0.075, 0));
+  const resSub = label(0.05);
+  resSub.sprite.position.copy(CENTER).add(new THREE.Vector3(0, -0.09, 0));
   fade.add(res.mat);
   fade.add(resSub.mat);
   group.add(res.sprite, resSub.sprite);

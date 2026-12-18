@@ -17,6 +17,8 @@ interface StageProps {
   tilt: [number, number];
   // how much of the smaller side the instrument's [-1, 1] box takes
   fill?: number;
+  // the instrument's extent in its own units, width and height; it is scaled to fit the stage
+  box?: [number, number];
   onReadout?: (r: Readout) => void;
   handle?: React.MutableRefObject<StageHandle | null>;
   // values passed to the instrument's set(), on mount and whenever one changes
@@ -26,7 +28,7 @@ interface StageProps {
 
 const FOV = 40;
 
-const Stage: React.FC<StageProps> = ({ make, tilt, fill = 0.82, onReadout, handle, params, className }) => {
+const Stage: React.FC<StageProps> = ({ make, tilt, fill = 0.82, box, onReadout, handle, params, className }) => {
   const host = useRef<HTMLDivElement>(null);
   const local = useRef<StageHandle | null>(null);
   const paramsRef = useRef(params);
@@ -75,7 +77,7 @@ const Stage: React.FC<StageProps> = ({ make, tilt, fill = 0.82, onReadout, handl
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       gl.setSize(W, H, false);
-      inst.group.scale.setScalar((Math.min(W, H) / 2) * fill);
+      inst.group.scale.setScalar((box ? Math.min(W / box[0], H / box[1]) : Math.min(W, H) / 2) * fill);
       need = true;
     };
 

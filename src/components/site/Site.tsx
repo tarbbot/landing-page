@@ -229,7 +229,8 @@ const Site: React.FC = () => {
                   key={active}
                   make={S.make(locale)}
                   tilt={S.tilt}
-                  fill={[0.86, 0.95, 0.62, 0.86][active]}
+                  fill={[0.86, 0.95, 0.94, 0.86][active]}
+                  box={active === 2 ? [2.2, 1.45] : undefined}
                   onReadout={setRead}
                   handle={strat}
                   params={active === 0 ? { spread: mmSpread } : active === 1 ? { latency: arbLatency } : undefined}
