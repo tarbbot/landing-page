@@ -8,7 +8,8 @@ import { Users, Zap, Activity, LogOut } from "lucide-react";
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
-import Cinema from './components/cinema/Cinema';
+import Site, { SECTIONS } from './components/site/Site';
+import { siteCopy } from './components/site/copy';
 import { isLandingPath, LANG_CODES, LANG_PATH } from './i18n/locales';
 import ZMark from './components/brand/ZMark';
 import DashboardSelector from './components/DashboardSelector';
@@ -18,7 +19,7 @@ import "./nav.css";
 import './amplifyConfig';
 import { signInWithRedirect, signIn } from 'aws-amplify/auth';
 
-// The 2D grid background belongs to the app pages; the landing is a 3D film with its own stage.
+// The 2D grid background belongs to the app pages; the landing draws its own.
 const PageBackground: React.FC = () => {
   const { pathname } = useLocation();
   return isLandingPath(pathname) ? null : <CyberBackground />;
@@ -39,8 +40,8 @@ const Navigation: React.FC = () => {
   const isLandingPage = isLandingPath(location.pathname);
   const [scrolled, setScrolled] = React.useState(false);
   const [section, setSection] = React.useState('top');
-  const rail: string[] = Array.isArray(t('landing.rail')) ? t('landing.rail') : [];
-  const NAV_SECTIONS = ['strategies', 'simulator', 'venues', 'process', 'why'];
+  const navCopy = siteCopy(language).nav as Record<string, string>;
+  const NAV_SECTIONS: readonly string[] = SECTIONS;
 
   const goSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -261,7 +262,7 @@ const Navigation: React.FC = () => {
 
             {isLandingPage && (
               <div className="nav-links hidden lg:flex">
-                {NAV_SECTIONS.map((id, i) => (
+                {NAV_SECTIONS.map((id) => (
                   <a
                     key={id}
                     href={`#${id}`}
@@ -272,7 +273,7 @@ const Navigation: React.FC = () => {
                       goSection(id);
                     }}
                   >
-                    {rail[i + 1] || id}
+                    {navCopy[id] || id}
                   </a>
                 ))}
               </div>
@@ -670,7 +671,7 @@ const Navigation: React.FC = () => {
 
             {isLandingPage && (
               <ul className="nav-sheet-links">
-                {NAV_SECTIONS.map((id, i) => (
+                {NAV_SECTIONS.map((id) => (
                   <li key={id}>
                     <a
                       href={`#${id}`}
@@ -681,7 +682,7 @@ const Navigation: React.FC = () => {
                         goSection(id);
                       }}
                     >
-                      {rail[i + 1] || id}
+                      {navCopy[id] || id}
                     </a>
                   </li>
                 ))}
@@ -779,7 +780,7 @@ function AppContent() {
           <main id="main" tabIndex={-1} className="relative z-10">
             <Routes>
               {LANG_CODES.map((c) => (
-                <Route key={c} path={LANG_PATH[c]} element={<Cinema />} />
+                <Route key={c} path={LANG_PATH[c]} element={<Site />} />
               ))}
               <Route path="/dashboard-selector" element={<DashboardSelector />} />
             </Routes>
