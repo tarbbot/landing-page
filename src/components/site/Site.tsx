@@ -12,12 +12,20 @@ import Stage, { StageHandle } from './Stage';
 import Spores from './Spores';
 import Spreads from './Spreads';
 import { siteCopy } from './copy';
+import StatsField from './StatsField';
 import { Gates, KeyCard, TechCell, useSpotlight } from './Panels';
 import type { MotifKind } from './Motif';
 import './site.css';
 
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const pad = (n: number) => String(n).padStart(2, '0');
+// a figure like "$15M+" split into its parts, which StatsField reads to draw it in spores
+const figure = (v: string) =>
+  (v.match(/\D+|\d+(?:\.\d+)?/g) || [v]).map((part, i) => (
+    <span key={i} data-part={/\d/.test(part) ? 'num' : 'acc'}>
+      {part}
+    </span>
+  ));
 const openLogin = () => window.dispatchEvent(new Event('znit:login'));
 const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
 
@@ -155,7 +163,10 @@ const Site: React.FC = () => {
       <section id="top" className="zs-hero">
         <div className="zs-wrap zs-hero-in">
           <span className="zs-k zs-hero-k">{c.hero.kicker}</span>
-          <h1>{c.hero.title}</h1>
+          {/* every few seconds the title splits into cyan and red slices for a moment, as in the earlier landing */}
+          <h1 className="zs-glitch" data-text={c.hero.title}>
+            {c.hero.title}
+          </h1>
           <p className="zs-lead">{c.hero.sub}</p>
           <div className="zs-actions">
             <button type="button" className="zs-btn primary" onClick={openLogin}>
@@ -173,10 +184,13 @@ const Site: React.FC = () => {
 
       {/* ---------- numbers ---------- */}
       <section className="zs-stats" aria-label={c.stats.bots}>
+        <StatsField />
         <dl className="zs-wrap zs-stats-in">
           {stats.map((s, i) => (
             <div key={i} className="zs-stat rv">
-              <dd>{s.v}</dd>
+              <dd>
+                {figure(s.v)}
+              </dd>
               <dt>{s.k}</dt>
             </div>
           ))}
