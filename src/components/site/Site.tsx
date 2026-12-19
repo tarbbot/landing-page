@@ -11,7 +11,6 @@ import { makeWaterfall } from '../cinema/waterfall';
 import Stage, { StageHandle } from './Stage';
 import Spores from './Spores';
 import Spreads from './Spreads';
-import { useFeed } from './feed';
 import { siteCopy } from './copy';
 import StatsField from './StatsField';
 import { Gates, KeyCard, TechCell, useSpotlight } from './Panels';
@@ -133,7 +132,7 @@ const Site: React.FC = () => {
     const nav = document.querySelector<HTMLElement>('.cyber-nav');
     const stats = el?.querySelector<HTMLElement>('.zs-stats');
     if (!el || !stats) return;
-    // on the root element: the feed paging of phones reads the header's height too
+    // on the root element, where the hero's height on phones reads them
     const html = document.documentElement;
     const set = () => {
       html.style.setProperty('--zs-nav-h', `${nav ? nav.offsetHeight : 0}px`);
@@ -151,8 +150,6 @@ const Site: React.FC = () => {
   }, []);
 
   useReveal(root);
-  // phones: a swipe moves one page, section by section
-  useFeed();
   const techGrid = useRef<HTMLDivElement>(null);
   useSpotlight(techGrid);
   const [keyFocus, setKeyFocus] = useState(-1);
