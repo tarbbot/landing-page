@@ -125,6 +125,30 @@ const Site: React.FC = () => {
     return () => document.documentElement.classList.remove('zs-page');
   }, []);
 
+  // the opening (hero, live market and numbers) fills the first screen on phones, so the next section starts below
+  // it: the header's and the numbers band's heights, which vary with the language, go to CSS
+  useLayoutEffect(() => {
+    const el = root.current;
+    const nav = document.querySelector<HTMLElement>('.cyber-nav');
+    const stats = el?.querySelector<HTMLElement>('.zs-stats');
+    if (!el || !stats) return;
+    // on the root element, where the hero's height on phones reads them
+    const html = document.documentElement;
+    const set = () => {
+      html.style.setProperty('--zs-nav-h', `${nav ? nav.offsetHeight : 0}px`);
+      html.style.setProperty('--zs-stats-h', `${stats.offsetHeight}px`);
+    };
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(stats);
+    if (nav) ro.observe(nav);
+    return () => {
+      ro.disconnect();
+      html.style.removeProperty('--zs-nav-h');
+      html.style.removeProperty('--zs-stats-h');
+    };
+  }, []);
+
   useReveal(root);
   const techGrid = useRef<HTMLDivElement>(null);
   useSpotlight(techGrid);

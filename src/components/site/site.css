@@ -99,7 +99,22 @@ html.zs-page body { background: var(--zs-bg); }
 }
 .zs-hero-in { position: relative; z-index: 1; padding-top: 64px; padding-bottom: 72px; display: grid; gap: 24px; justify-items: start; }
 .zs-hero-k { margin-bottom: 4px; }
+/* phones: the hero no longer fills the screen and pushes its text to the bottom; the text starts under the header
+   and the numbers band shows in the first screen */
+@media (max-width: 760px) {
+  /* hero + numbers band = the first screen; any spare room goes a third above the text, two thirds below it */
+  .zs-hero { min-height: calc(100svh - var(--zs-nav-h, 64px) - var(--zs-stats-h, 170px)); justify-content: flex-start; }
+  .zs-hero-in { flex: 1; grid-template-rows: 1fr repeat(4, auto) 2fr; }
+  .zs-hero-in::before, .zs-hero-in::after { content: ''; }
+  .zs-hero-in { padding-top: 28px; padding-bottom: 32px; gap: 16px; }
+  /* the kicker on one line in most languages; the two buttons side by side when their labels fit, else stacked full width */
+  .zs-hero-k { font-size: 10px; letter-spacing: 0.08em; }
+  .zs h1 { font-size: clamp(32px, 9.8vw, 40px); max-width: none; }
+  .zs-lead { font-size: 15.5px; line-height: 1.5; }
+  .zs-actions .zs-btn { flex: 1 1 auto; justify-content: center; height: 44px; padding: 0 12px; gap: 8px; font-size: 14px; white-space: nowrap; }
+}
 .zs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+@media (max-width: 760px) { .zs-actions { gap: 8px; margin-top: 4px; width: 100%; } }
 
 /* live market strip */
 .zs-mkt { position: relative; z-index: 1; border-top: 1px solid var(--zs-line); background: rgba(13, 15, 18, 0.86); backdrop-filter: blur(6px); }
@@ -178,11 +193,23 @@ html.zs-page body { background: var(--zs-bg); }
   .zs-stat:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--zs-line); }
   .zs-stat:first-child, .zs-stat:nth-child(2) { border-top: 0; }
 }
+/* phones: the five figures in two rows, three and two, so the band fits the first screen whatever the language */
+@media (max-width: 760px) {
+  .zs-stats-in { grid-template-columns: repeat(6, 1fr); }
+  .zs-stat, .zs-stat:nth-child(even) { grid-column: span 2; padding: 14px 0 14px 14px; border-left: 1px solid var(--zs-line); border-top: 0; gap: 8px; min-width: 0; }
+  .zs-stat:nth-child(n + 4) { grid-column: span 3; border-top: 1px solid var(--zs-line); }
+  .zs-stat:first-child, .zs-stat:nth-child(4) { border-left: 0; padding-left: 0; }
+  .zs-stat dd { font-size: 32px; }
+  .zs-stat dt { font-size: 9.5px; letter-spacing: 0.08em; }
+}
 
 /* ---------- sections ---------- */
-.zs-sec { padding: clamp(80px, 10vw, 128px) 0; border-bottom: 1px solid var(--zs-line); scroll-margin-top: 80px; }
-.zs-tone { background: rgba(13, 15, 18, 0.72); }
-.zs-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 64px); max-width: 760px; }
+.zs-sec { padding: clamp(80px, 10vw, 128px) 0; border-bottom: 1px solid var(--zs-line2); scroll-margin-top: 80px; }
+/* every other section sits on a near-solid ground, so neighbouring sections read as separate bands over the spores */
+.zs-tone { background: rgba(13, 15, 18, 0.94); }
+/* each section opens with a rule and a short accent mark above its number */
+.zs-head { position: relative; display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 64px); max-width: 760px; padding-top: 20px; border-top: 1px solid var(--zs-line2); }
+.zs-head::before { content: ''; position: absolute; top: -1px; left: 0; width: 40px; height: 1px; background: var(--zs-acc); box-shadow: 0 0 8px var(--zs-acc); }
 .zs-head p { color: var(--zs-ink2); font-size: 17px; max-width: 60ch; }
 
 /* ---------- strategies ---------- */
@@ -467,7 +494,7 @@ html.zs-page body { background: var(--zs-bg); }
 
 /* ---------- header on the landing ---------- */
 html.zs-page .cyber-nav { background: transparent; backdrop-filter: none; border-bottom: 1px solid transparent; }
-html.zs-page .cyber-nav.is-scrolled { background: rgba(8, 9, 11, 0.78); box-shadow: none; border-bottom-color: var(--zs-line); }
+html.zs-page .cyber-nav.is-scrolled { background: rgba(8, 9, 11, 0.94); box-shadow: none; border-bottom-color: var(--zs-line); }
 html.zs-page .cyber-nav::after { display: none; }
 html.zs-page .nav-logo::after { display: none; }
 html.zs-page .nav-name { font-weight: 500; font-size: 21px; color: var(--zs-ink); }

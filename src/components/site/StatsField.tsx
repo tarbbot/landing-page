@@ -14,7 +14,6 @@ type P = {
   delay: number; bend: number; size: number; phase: number; acc: boolean;
 };
 
-const STEP = 3; // px between sampled points of a figure
 const FLIGHT = 1.5; // s
 
 // a glow sprite per colour, drawn once
@@ -66,8 +65,12 @@ const StatsField: React.FC = () => {
       const figs = Array.from(host.querySelectorAll<HTMLElement>('.zs-stat dd'));
       figs.forEach((dd, fi) => {
         const b = dd.getBoundingClientRect();
+        // a figure not laid out yet (hidden, or mid-resize) has nothing to sample
+        if (b.width < 1 || b.height < 1) return;
         const cs = getComputedStyle(dd);
         const fs = parseFloat(cs.fontSize);
+        // px between sampled points: closer on the small figures of phones, so they stay legible
+        const STEP = fs < 48 ? 2 : 3;
         const off = document.createElement('canvas');
         const pad = Math.ceil(fs * 0.2);
         off.width = Math.ceil(b.width + pad * 2);
@@ -102,7 +105,7 @@ const StatsField: React.FC = () => {
               tx, ty, ox: 0, oy: 0,
               delay: fi * 0.14 + Math.max(0, Math.min(1, v)) * 0.55 + Math.random() * 0.35,
               bend: (Math.random() - 0.5) * 0.7,
-              size: 2.6 + Math.random() * 2.2,
+              size: (fs < 48 ? 2 : 2.6) + Math.random() * (fs < 48 ? 1.6 : 2.2),
               phase: Math.random() * Math.PI * 2,
               acc: data[k] > data[k + 2],
             });
