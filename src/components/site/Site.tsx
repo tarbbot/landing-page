@@ -32,8 +32,7 @@ const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
 // The simulator is off for now: it comes back later as a fuller playground. Its code stays below.
 const SHOW_SIMULATOR = false;
 export const SECTIONS = ['strategies', 'technology', 'security', ...(SHOW_SIMULATOR ? ['simulator'] : []), 'venues'] as const;
-const VENUES = ['Binance', 'OKX', 'Bybit', 'Coinbase', 'Bitfinex'];
-const MARKS: Record<string, string> = { Binance: 'BN', OKX: 'OK', Bybit: 'BY', Coinbase: 'CB', Bitfinex: 'BF' };
+const VENUES = ['Binance', 'OKX', 'Bybit', 'Coinbase', 'Kraken', 'Bitfinex', 'KuCoin'];
 const NOTIONALS = [1000, 10000, 100000];
 const TECH: MotifKind[] = ['speed', 'technology', 'performance', 'transparency', 'community', 'security'];
 
@@ -436,10 +435,14 @@ const Site: React.FC = () => {
                 [...VENUES, ...VENUES].map((v, i) => {
                   const real = copy === 0 && i < VENUES.length;
                   return (
-                    <span key={`${copy}-${i}`} className="zs-logo" aria-hidden={real ? undefined : true}>
-                      <i aria-hidden="true">{MARKS[v]}</i>
-                      {v}
-                    </span>
+                    <img
+                      key={`${copy}-${i}`}
+                      className="zs-logo"
+                      src={`/exchanges/${v.toLowerCase()}.svg`}
+                      alt={real ? v : ''}
+                      aria-hidden={real ? undefined : true}
+                      draggable={false}
+                    />
                   );
                 })
               )}
