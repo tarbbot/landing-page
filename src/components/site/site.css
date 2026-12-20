@@ -145,7 +145,8 @@ html.zs-page body { background: var(--zs-bg); }
   mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }
 .zs-mkt-track { display: flex; width: max-content; height: 100%; animation: zs-marquee 48s linear infinite; }
-.zs-mkt-view:hover .zs-mkt-track { animation-play-state: paused; }
+/* pause on hover only where there is a real pointer: a touch leaves :hover stuck on phones and froze the strip */
+@media (hover: hover) and (pointer: fine) { .zs-mkt-view:hover .zs-mkt-track { animation-play-state: paused; } }
 .zs-mkt-list { display: flex; }
 @keyframes zs-marquee { to { transform: translateX(-50%); } }
 .zs-mkt-list li {
@@ -416,7 +417,7 @@ html.zs-page body { background: var(--zs-bg); }
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 .zs-logos-track { display: flex; align-items: center; gap: 88px; width: max-content; padding-right: 88px; animation: zs-marquee 36s linear infinite; }
-.zs-logos:hover .zs-logos-track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .zs-logos:hover .zs-logos-track { animation-play-state: paused; } }
 .zs-logo {
   display: block;
   height: 58px;
@@ -425,7 +426,7 @@ html.zs-page body { background: var(--zs-bg); }
   user-select: none;
   transition: opacity 0.25s, filter 0.25s;
 }
-.zs-logo:hover { opacity: 1; filter: brightness(2.2); }
+@media (hover: hover) and (pointer: fine) { .zs-logo:hover { opacity: 1; filter: brightness(2.2); } }
 @media (max-width: 760px) {
   .zs-logos-track { gap: 56px; padding-right: 56px; }
   .zs-logo { height: 44px; }
