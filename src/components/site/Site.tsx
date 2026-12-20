@@ -211,7 +211,7 @@ const Site: React.FC = () => {
         <StatsField />
         <dl className="zs-wrap zs-stats-in">
           {stats.map((s, i) => (
-            <div key={i} className="zs-stat rv">
+            <div key={i} className="zs-stat">
               <dd>
                 {figure(s.v)}
               </dd>
