@@ -87,7 +87,7 @@ export const glowSprite = (color: THREE.Color, size: number, opacity = 1) => {
 };
 
 // A text sprite drawn on a canvas. Numbers and tickers only: words a reader needs stay in the DOM.
-export const label = (height: number, opts: { weight?: number; align?: 'left' | 'center' | 'right'; font?: 'mono' | 'sans' } = {}) => {
+export const label = (height: number, opts: { weight?: number; align?: 'left' | 'center' | 'right'; font?: 'mono' | 'sans'; glow?: number; maxWidth?: number } = {}) => {
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
@@ -111,13 +111,15 @@ export const label = (height: number, opts: { weight?: number; align?: 'left' | 
     g.fillStyle = color;
     g.textBaseline = 'middle';
     g.shadowColor = color;
-    g.shadowBlur = 14;
+    g.shadowBlur = opts.glow ?? 14;
     g.fillText(text, 8, c.height / 2 + 2);
     tex.dispose();
     tex.image = c;
     tex.needsUpdate = true;
     const aspect = c.width / c.height;
-    sprite.scale.set(height * aspect, height, 1);
+    // a long text shrinks to maxWidth (world units) instead of spilling past whatever frames it
+    const h = opts.maxWidth ? Math.min(height, opts.maxWidth / aspect) : height;
+    sprite.scale.set(h * aspect, h, 1);
     const a = opts.align || 'center';
     sprite.center.set(a === 'left' ? 0 : a === 'right' ? 1 : 0.5, 0.5);
   };

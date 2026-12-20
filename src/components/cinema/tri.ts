@@ -125,10 +125,15 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
     group.add(r.mesh);
   });
   prog.u.u_rot.value = Math.PI / 2; // the arc starts at the top, where USDT is
-  const res = label(0.11, { weight: 700, font: 'sans' });
-  res.sprite.position.copy(CENTER).add(new THREE.Vector3(0, 0.02, 0));
-  const resSub = label(0.05);
-  resSub.sprite.position.copy(CENTER).add(new THREE.Vector3(0, -0.09, 0));
+  // both lines stay inside the ring (inner radius about 0.24). On a phone the whole loop is small, so the
+  // center keeps only the result, larger: the spread and the breakeven are in the readouts right below it
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const res = label(phone ? 0.15 : 0.11, { weight: 700, font: 'sans', maxWidth: 0.44 });
+  res.sprite.position.copy(CENTER).add(new THREE.Vector3(0, phone ? 0 : 0.02, 0));
+  // the spread and the breakeven under the result: larger, brighter and with almost no glow, so the small type stays sharp
+  const resSub = label(0.065, { weight: 600, glow: 3, maxWidth: 0.36 });
+  resSub.sprite.position.copy(CENTER).add(new THREE.Vector3(0, -0.11, 0));
+  resSub.sprite.visible = !phone;
   fade.add(res.mat);
   fade.add(resSub.mat);
   group.add(res.sprite, resSub.sprite);
@@ -221,8 +226,10 @@ export const makeTriangle = (opts: { px: () => number; dpr: () => number; locale
     (prog.u.u_col.value as THREE.Color).copy(done ? close : VI).lerp(new THREE.Color('#ffffff'), resultPulse * 0.4);
     prog.u.u_glow.value = 0.4 + resultPulse * 0.9;
     dial.u.u_rot.value = -time * 0.05;
-    res.set(done ? `${win ? '+' : ''}${fmt(opts.locale(), m.net)} USDT` : '···', done ? (win ? '#3ddc97' : '#f0616d') : '#9aa3ab');
-    resSub.set(`${gap >= 0 ? '+' : ''}${gap} bps · ${fmt(opts.locale(), m.breakeven, 1)} bps`, '#9aa3ab');
+    // while the legs run, the center counts them (1/3, 2/3, 3/3) instead of showing a faint ellipsis
+    res.set(done ? `${win ? '+' : ''}${fmt(opts.locale(), m.net)} USDT` : `${Math.min(shown, 3)}/3`, done ? (win ? '#3ddc97' : '#f0616d') : '#d5dbe0');
+    // spread / breakeven, one unit for both so the line stays short
+    resSub.set(`${gap >= 0 ? '+' : ''}${gap} / ${fmt(opts.locale(), m.breakeven, 1)} bps`, '#d5dbe0');
 
     du.forEach((d, i) => {
       dust.pos.set([d.p.x, d.p.y, d.p.z], i * 3);
