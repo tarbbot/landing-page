@@ -21,7 +21,7 @@ const en: SiteCopy = {
   hero: {
     kicker: 'Automated trading on centralized exchanges',
     title: 'Precision execution for crypto spreads',
-    sub: 'Market making and arbitrage bots for Binance, OKX, Bybit, Coinbase and Bitfinex, running around the clock inside risk limits set before the first order.',
+    sub: 'Market making and arbitrage bots for Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin, running around the clock inside risk limits set before the first order.',
     primary: 'Access platform',
     secondary: 'See strategies',
   },
@@ -67,7 +67,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: 'Trading automatizado em exchanges centralizadas',
       title: 'Execução precisa para spreads de cripto',
-      sub: 'Bots de market making e arbitragem para Binance, OKX, Bybit, Coinbase e Bitfinex, rodando o tempo todo dentro de limites de risco definidos antes da primeira ordem.',
+      sub: 'Bots de market making e arbitragem para Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex e KuCoin, rodando o tempo todo dentro de limites de risco definidos antes da primeira ordem.',
       primary: 'Acessar plataforma',
       secondary: 'Ver estratégias',
     },
@@ -109,7 +109,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: 'Trading automatizado en exchanges centralizados',
       title: 'Ejecución precisa para spreads cripto',
-      sub: 'Bots de market making y arbitraje para Binance, OKX, Bybit, Coinbase y Bitfinex, funcionando sin pausa dentro de límites de riesgo fijados antes de la primera orden.',
+      sub: 'Bots de market making y arbitraje para Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex y KuCoin, funcionando sin pausa dentro de límites de riesgo fijados antes de la primera orden.',
       primary: 'Acceder a la plataforma',
       secondary: 'Ver estrategias',
     },
@@ -151,7 +151,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: 'Trading automatisé sur les plateformes centralisées',
       title: 'Une exécution précise pour les spreads crypto',
-      sub: 'Des bots de market making et d’arbitrage pour Binance, OKX, Bybit, Coinbase et Bitfinex, actifs en continu dans des limites de risque fixées avant le premier ordre.',
+      sub: 'Des bots de market making et d’arbitrage pour Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex et KuCoin, actifs en continu dans des limites de risque fixées avant le premier ordre.',
       primary: 'Accéder à la plateforme',
       secondary: 'Voir les stratégies',
     },
@@ -193,7 +193,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: 'Automatisierter Handel an zentralen Börsen',
       title: 'Präzise Ausführung für Krypto-Spreads',
-      sub: 'Market-Making- und Arbitrage-Bots für Binance, OKX, Bybit, Coinbase und Bitfinex, rund um die Uhr aktiv, innerhalb von Risikolimits, die vor der ersten Order feststehen.',
+      sub: 'Market-Making- und Arbitrage-Bots für Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex und KuCoin, rund um die Uhr aktiv, innerhalb von Risikolimits, die vor der ersten Order feststehen.',
       primary: 'Zur Plattform',
       secondary: 'Strategien ansehen',
     },
@@ -235,7 +235,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: '中心化交易所自动化交易',
       title: '为加密价差而生的精准执行',
-      sub: '面向 Binance、OKX、Bybit、Coinbase 和 Bitfinex 的做市与套利机器人，全天候运行，在首笔订单前就设定好风险限额。',
+      sub: '面向 Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex 和 KuCoin 的做市与套利机器人，全天候运行，在首笔订单前就设定好风险限额。',
       primary: '进入平台',
       secondary: '查看策略',
     },
@@ -277,7 +277,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     hero: {
       kicker: '中央集権型取引所での自動売買',
       title: '暗号資産スプレッドのための精密な執行',
-      sub: 'Binance、OKX、Bybit、Coinbase、Bitfinex 向けのマーケットメイクとアービトラージのボット。最初の注文の前に決めたリスク上限の中で、24時間稼働します。',
+      sub: 'Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex、KuCoin 向けのマーケットメイクとアービトラージのボット。最初の注文の前に決めたリスク上限の中で、24時間稼働します。',
       primary: 'プラットフォームへ',
       secondary: '戦略を見る',
     },

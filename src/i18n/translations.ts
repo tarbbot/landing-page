@@ -48,7 +48,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Bots that trade",
         "subtitle": "the spread.",
-        "description": "Market making, simple arbitrage and triangular arbitrage on centralized exchanges like Binance, OKX, Bybit, Coinbase and Bitfinex, running around the clock.",
+        "description": "Market making, simple arbitrage and triangular arbitrage on centralized exchanges like Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin, running around the clock.",
         "ctaDashboard": "Access Dashboard",
         "ctaExplore": "Explore strategies"
       },
@@ -76,7 +76,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Many exchanges, one dashboard",
-            "description": "Connect Binance, OKX, Bybit, Coinbase, Bitfinex and more, and manage every bot in one place."
+            "description": "Connect Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin and more, and manage every bot in one place."
           },
           "transparency": {
             "title": "Full visibility",
@@ -187,7 +187,7 @@ export const translations: Translations = {
         "title": "Where our bots trade",
         "subtitle": "Connected to the largest centralized exchanges, all managed from one dashboard.",
         "status": "Supported",
-        "alt": "Znit bot core connected to Binance, OKX, Bybit, Coinbase and Bitfinex",
+        "alt": "Znit bot core connected to Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin",
         "note": "Exchange names are trademarks of their respective owners. Listing an exchange does not imply a partnership or endorsement.",
         "all": "All",
         "simulated": "Simulated activity"
@@ -317,7 +317,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Automated Trading Bots for Crypto Exchanges",
-      "description": "Market making, simple and triangular arbitrage bots for Binance, OKX, Bybit, Coinbase and Bitfinex. Run strategies around the clock from one dashboard."
+      "description": "Market making, simple and triangular arbitrage bots for Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin. Run strategies 24/7 from one dashboard."
     }
   },
   "en-GB": {
@@ -367,7 +367,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Bots that trade",
         "subtitle": "the spread.",
-        "description": "Market making, simple arbitrage and triangular arbitrage on centralized exchanges like Binance, OKX, Bybit, Coinbase and Bitfinex, running around the clock.",
+        "description": "Market making, simple arbitrage and triangular arbitrage on centralized exchanges like Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin, running around the clock.",
         "ctaDashboard": "Access Dashboard",
         "ctaExplore": "Explore strategies"
       },
@@ -395,7 +395,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Many exchanges, one dashboard",
-            "description": "Connect Binance, OKX, Bybit, Coinbase, Bitfinex and more, and manage every bot in one place."
+            "description": "Connect Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin and more, and manage every bot in one place."
           },
           "transparency": {
             "title": "Full visibility",
@@ -506,7 +506,7 @@ export const translations: Translations = {
         "title": "Where our bots trade",
         "subtitle": "Connected to the largest centralized exchanges, all managed from one dashboard.",
         "status": "Supported",
-        "alt": "Znit bot core connected to Binance, OKX, Bybit, Coinbase and Bitfinex",
+        "alt": "Znit bot core connected to Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin",
         "note": "Exchange names are trademarks of their respective owners. Listing an exchange does not imply a partnership or endorsement.",
         "all": "All",
         "simulated": "Simulated activity"
@@ -636,7 +636,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Automated Trading Bots for Crypto Exchanges",
-      "description": "Market making, simple and triangular arbitrage bots for Binance, OKX, Bybit, Coinbase and Bitfinex. Run strategies around the clock from one dashboard."
+      "description": "Market making, simple and triangular arbitrage bots for Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex and KuCoin. Run strategies 24/7 from one dashboard."
     }
   },
   "pt-BR": {
@@ -686,7 +686,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Bots que operam",
         "subtitle": "o spread.",
-        "description": "Market making, arbitragem simples e arbitragem triangular em exchanges centralizadas como Binance, OKX, Bybit, Coinbase e Bitfinex, operando 24 horas por dia.",
+        "description": "Market making, arbitragem simples e arbitragem triangular em exchanges centralizadas como Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex e KuCoin, operando 24 horas por dia.",
         "ctaDashboard": "Acessar Dashboard",
         "ctaExplore": "Explorar estratégias"
       },
@@ -715,7 +715,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Várias exchanges, um dashboard",
-            "description": "Conecte Binance, OKX, Bybit, Coinbase, Bitfinex e outras, e gerencie todos os bots em um só lugar."
+            "description": "Conecte Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin e outras, e gerencie todos os bots em um só lugar."
           },
           "transparency": {
             "title": "Visibilidade total",
@@ -826,7 +826,7 @@ export const translations: Translations = {
         "title": "Onde nossos bots operam",
         "subtitle": "Conectados às maiores exchanges centralizadas, tudo gerenciado em um só dashboard.",
         "status": "Suportada",
-        "alt": "Núcleo do bot Znit conectado a Binance, OKX, Bybit, Coinbase e Bitfinex",
+        "alt": "Núcleo do bot Znit conectado a Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex e KuCoin",
         "note": "Os nomes das exchanges são marcas registradas de seus respectivos donos. Listar uma exchange não implica parceria ou endosso.",
         "all": "Todas",
         "simulated": "Atividade simulada"
@@ -956,7 +956,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Bots de Trading Automatizados para Exchanges",
-      "description": "Bots de market making e arbitragem simples e triangular para Binance, OKX, Bybit, Coinbase e Bitfinex. Estratégias 24 horas em um só dashboard."
+      "description": "Bots de market making e arbitragem simples e triangular para Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex e KuCoin. Estratégias 24 horas em um só dashboard."
     }
   },
   "es-ES": {
@@ -1006,7 +1006,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Bots que operan",
         "subtitle": "el spread.",
-        "description": "Market making, arbitraje simple y arbitraje triangular en exchanges centralizados como Binance, OKX, Bybit, Coinbase y Bitfinex, operando las 24 horas.",
+        "description": "Market making, arbitraje simple y arbitraje triangular en exchanges centralizados como Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex y KuCoin, operando las 24 horas.",
         "ctaDashboard": "Acceder al panel",
         "ctaExplore": "Explorar estrategias"
       },
@@ -1034,7 +1034,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Varios exchanges, un panel",
-            "description": "Conecta Binance, OKX, Bybit, Coinbase, Bitfinex y más, y gestiona todos los bots en un solo lugar."
+            "description": "Conecta Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin y más, y gestiona todos los bots en un solo lugar."
           },
           "transparency": {
             "title": "Visibilidad total",
@@ -1145,7 +1145,7 @@ export const translations: Translations = {
         "title": "Dónde operan nuestros bots",
         "subtitle": "Conectados a los mayores exchanges centralizados, todo gestionado desde un solo panel.",
         "status": "Compatible",
-        "alt": "Núcleo del bot Znit conectado a Binance, OKX, Bybit, Coinbase y Bitfinex",
+        "alt": "Núcleo del bot Znit conectado a Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex y KuCoin",
         "note": "Los nombres de los exchanges son marcas registradas de sus respectivos propietarios. Mencionar un exchange no implica una alianza ni un respaldo.",
         "all": "Todas",
         "simulated": "Actividad simulada"
@@ -1275,7 +1275,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Bots de Trading Automatizados para Exchanges",
-      "description": "Bots de market making y arbitraje simple y triangular para Binance, OKX, Bybit, Coinbase y Bitfinex. Estrategias 24 horas desde un solo panel."
+      "description": "Bots de market making y arbitraje simple y triangular para Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex y KuCoin. Estrategias 24 horas desde un solo panel."
     }
   },
   "fr-FR": {
@@ -1325,7 +1325,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Des bots qui tradent",
         "subtitle": "le spread.",
-        "description": "Market making, arbitrage simple et arbitrage triangulaire sur des plateformes d'échange centralisées comme Binance, OKX, Bybit, Coinbase et Bitfinex, en continu, 24 h/24.",
+        "description": "Market making, arbitrage simple et arbitrage triangulaire sur des plateformes d'échange centralisées comme Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex et KuCoin, en continu, 24 h/24.",
         "ctaDashboard": "Accéder au tableau de bord",
         "ctaExplore": "Explorer les stratégies"
       },
@@ -1353,7 +1353,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Plusieurs plateformes, un tableau de bord",
-            "description": "Connectez Binance, OKX, Bybit, Coinbase, Bitfinex et d'autres, et gérez tous vos bots au même endroit."
+            "description": "Connectez Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin et d'autres, et gérez tous vos bots au même endroit."
           },
           "transparency": {
             "title": "Visibilité totale",
@@ -1464,7 +1464,7 @@ export const translations: Translations = {
         "title": "Où nos bots tradent",
         "subtitle": "Connectés aux plus grandes plateformes d'échange centralisées, le tout géré depuis un seul tableau de bord.",
         "status": "Compatible",
-        "alt": "Cœur du bot Znit connecté à Binance, OKX, Bybit, Coinbase et Bitfinex",
+        "alt": "Cœur du bot Znit connecté à Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex et KuCoin",
         "note": "Les noms des plateformes sont des marques déposées de leurs propriétaires respectifs. Citer une plateforme n'implique ni partenariat ni parrainage.",
         "all": "Toutes",
         "simulated": "Activité simulée"
@@ -1594,7 +1594,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Bots de Trading Automatisés pour Plateformes Crypto",
-      "description": "Bots de market making et d'arbitrage simple et triangulaire pour Binance, OKX, Bybit, Coinbase et Bitfinex. Stratégies 24 h/24 depuis un tableau de bord."
+      "description": "Bots de market making et d'arbitrage simple et triangulaire pour Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex et KuCoin. Un seul écran, 24 h/24."
     }
   },
   "de-DE": {
@@ -1644,7 +1644,7 @@ export const translations: Translations = {
       "hero": {
         "title": "Bots, die den",
         "subtitle": "Spread handeln.",
-        "description": "Market Making, einfache Arbitrage und Dreiecksarbitrage an zentralisierten Börsen wie Binance, OKX, Bybit, Coinbase und Bitfinex, rund um die Uhr.",
+        "description": "Market Making, einfache Arbitrage und Dreiecksarbitrage an zentralisierten Börsen wie Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex und KuCoin, rund um die Uhr.",
         "ctaDashboard": "Zum Dashboard",
         "ctaExplore": "Strategien entdecken"
       },
@@ -1672,7 +1672,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "Viele Börsen, ein Dashboard",
-            "description": "Verbinden Sie Binance, OKX, Bybit, Coinbase, Bitfinex und mehr und verwalten Sie alle Bots an einem Ort."
+            "description": "Verbinden Sie Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex, KuCoin und mehr und verwalten Sie alle Bots an einem Ort."
           },
           "transparency": {
             "title": "Volle Transparenz",
@@ -1783,7 +1783,7 @@ export const translations: Translations = {
         "title": "Wo unsere Bots handeln",
         "subtitle": "Verbunden mit den größten zentralisierten Börsen, alles verwaltet in einem Dashboard.",
         "status": "Unterstützt",
-        "alt": "Znit-Bot-Kern verbunden mit Binance, OKX, Bybit, Coinbase und Bitfinex",
+        "alt": "Znit-Bot-Kern verbunden mit Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex und KuCoin",
         "note": "Börsennamen sind Marken ihrer jeweiligen Inhaber. Die Nennung einer Börse bedeutet keine Partnerschaft oder Empfehlung.",
         "all": "Alle",
         "simulated": "Simulierte Aktivität"
@@ -1913,7 +1913,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | Automatisierte Trading-Bots für Krypto-Börsen",
-      "description": "Market-Making- sowie einfache und Dreiecksarbitrage-Bots für Binance, OKX, Bybit, Coinbase und Bitfinex. Strategien rund um die Uhr in einem Dashboard."
+      "description": "Market-Making- sowie einfache und Dreiecksarbitrage-Bots für Binance, OKX, Bybit, Coinbase, Kraken, Bitfinex und KuCoin. Rund um die Uhr, in einem Dashboard."
     }
   },
   "zh-CN": {
@@ -1963,7 +1963,7 @@ export const translations: Translations = {
       "hero": {
         "title": "让机器人",
         "subtitle": "交易价差。",
-        "description": "在 Binance、OKX、Bybit、Coinbase 和 Bitfinex 等中心化交易所进行做市、简单套利和三角套利，全天候运行。",
+        "description": "在 Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex 和 KuCoin 等中心化交易所进行做市、简单套利和三角套利，全天候运行。",
         "ctaDashboard": "进入仪表板",
         "ctaExplore": "探索策略"
       },
@@ -1991,7 +1991,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "多家交易所，一个仪表板",
-            "description": "连接 Binance、Bybit、Coinbase、Bitfinex 等，在一处管理所有机器人。"
+            "description": "连接 Binance、Bybit、Coinbase、Kraken、Bitfinex、KuCoin 等，在一处管理所有机器人。"
           },
           "transparency": {
             "title": "完全透明",
@@ -2102,7 +2102,7 @@ export const translations: Translations = {
         "title": "我们的机器人在哪里交易",
         "subtitle": "已连接各大中心化交易所，全部在一个仪表板中管理。",
         "status": "已支持",
-        "alt": "Znit 机器人核心连接 Binance、OKX、Bybit、Coinbase 和 Bitfinex",
+        "alt": "Znit 机器人核心连接 Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex 和 KuCoin",
         "note": "交易所名称为其各自所有者的商标。列出某个交易所并不代表合作或背书。",
         "all": "全部",
         "simulated": "模拟活动"
@@ -2232,7 +2232,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | 面向加密货币交易所的自动化交易机器人",
-      "description": "为 Binance、OKX、Bybit、Coinbase 和 Bitfinex 提供做市、简单套利和三角套利机器人，全天候在一个仪表板中运行。"
+      "description": "为 Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex 和 KuCoin 提供做市、简单套利和三角套利机器人，全天候在一个仪表板中运行。"
     }
   },
   "ja-JP": {
@@ -2282,7 +2282,7 @@ export const translations: Translations = {
       "hero": {
         "title": "スプレッドを取引する",
         "subtitle": "ボット。",
-        "description": "Binance、OKX、Bybit、Coinbase、Bitfinexなどの中央集権型取引所で、マーケットメイク、単純裁定、三角裁定を24時間実行します。",
+        "description": "Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex、KuCoinなどの中央集権型取引所で、マーケットメイク、単純裁定、三角裁定を24時間実行します。",
         "ctaDashboard": "ダッシュボードへ",
         "ctaExplore": "戦略を見る"
       },
@@ -2310,7 +2310,7 @@ export const translations: Translations = {
           },
           "community": {
             "title": "複数の取引所を1つのダッシュボードで",
-            "description": "Binance、Bybit、Coinbase、Bitfinexなどに接続し、すべてのボットを一か所で管理できます。"
+            "description": "Binance、Bybit、Coinbase、Kraken、Bitfinex、KuCoinなどに接続し、すべてのボットを一か所で管理できます。"
           },
           "transparency": {
             "title": "完全な可視性",
@@ -2421,7 +2421,7 @@ export const translations: Translations = {
         "title": "ボットが取引する場所",
         "subtitle": "主要な中央集権型取引所に接続し、すべて1つのダッシュボードで管理できます。",
         "status": "対応",
-        "alt": "Znitのボットコアが Binance、OKX、Bybit、Coinbase、Bitfinex に接続されている様子",
+        "alt": "Znitのボットコアが Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex、KuCoin に接続されている様子",
         "note": "取引所の名称は各所有者の商標です。取引所の掲載は、提携や推奨を意味するものではありません。",
         "all": "すべて",
         "simulated": "シミュレーション活動"
@@ -2551,7 +2551,7 @@ export const translations: Translations = {
     },
     "seo": {
       "title": "Znit.io | 暗号資産取引所向け自動売買ボット",
-      "description": "Binance、OKX、Bybit、Coinbase、Bitfinex向けのマーケットメイク、単純裁定、三角裁定ボット。24時間、1つのダッシュボードで運用。"
+      "description": "Binance、OKX、Bybit、Coinbase、Kraken、Bitfinex、KuCoin向けのマーケットメイク、単純裁定、三角裁定ボット。24時間、1つのダッシュボードで運用。"
     }
   }
 };

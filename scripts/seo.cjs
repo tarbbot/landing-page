@@ -17,7 +17,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const url = (code) => SITE + LANG_PATH[code];
 const OG_LOCALE = { 'en-US': 'en_US', 'en-GB': 'en_GB', 'pt-BR': 'pt_BR', 'es-ES': 'es_ES', 'fr-FR': 'fr_FR', 'de-DE': 'de_DE', 'zh-CN': 'zh_CN', 'ja-JP': 'ja_JP' };
 const NAMES = { 'en-US': 'English (US)', 'en-GB': 'English (UK)', 'pt-BR': 'Português', 'es-ES': 'Español', 'fr-FR': 'Français', 'de-DE': 'Deutsch', 'zh-CN': '中文', 'ja-JP': '日本語' };
-const VENUES = ['Binance', 'OKX', 'Bybit', 'Coinbase', 'Bitfinex'];
+const { VENUES } = load('src/components/site/venues.ts');
 
 const head = (code) => {
   const tr = translations[code];

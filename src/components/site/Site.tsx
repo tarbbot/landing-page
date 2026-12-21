@@ -15,6 +15,7 @@ import { siteCopy } from './copy';
 import StatsField from './StatsField';
 import { Gates, KeyCard, TechCell, useSpotlight } from './Panels';
 import type { MotifKind } from './Motif';
+import { VENUES } from './venues';
 import './site.css';
 
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -32,7 +33,6 @@ const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
 // The simulator is off for now: it comes back later as a fuller playground. Its code stays below.
 const SHOW_SIMULATOR = false;
 export const SECTIONS = ['strategies', 'technology', 'security', ...(SHOW_SIMULATOR ? ['simulator'] : []), 'venues'] as const;
-const VENUES = ['Binance', 'OKX', 'Bybit', 'Coinbase', 'Kraken', 'Bitfinex', 'KuCoin'];
 const NOTIONALS = [1000, 10000, 100000];
 const TECH: MotifKind[] = ['speed', 'technology', 'performance', 'transparency', 'community', 'security'];
 

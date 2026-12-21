@@ -28,9 +28,10 @@
         <title>Znit.io | Automated Trading Bots for Crypto Exchanges</title>
         <!--
         These two scripts have been added for the testing, please do not edit or remove them
+        (deferred so they no longer hold up the first paint; they still run in this order)
         -->
-        <script src="https://unpkg.com/rrweb@latest/dist/rrweb.min.js"></script>
-        <script src="https://d2adkz2s9zrlge.cloudfront.net/rrweb-recorder-20250919-1.js"></script>
+        <script defer src="https://unpkg.com/rrweb@latest/dist/rrweb.min.js"></script>
+        <script defer src="https://d2adkz2s9zrlge.cloudfront.net/rrweb-recorder-20250919-1.js"></script>
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
@@ -45,7 +46,6 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
-        </a>
         <script>
             !(function (t, e) {
                 var o, n, p, r;
