@@ -31,7 +31,7 @@ const Curve: React.FC<{ r: Result; copy: PgCopy }> = ({ r, copy }) => {
       },
       grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
       rightPriceScale: { borderColor: C.line },
-      timeScale: { borderColor: C.line, timeVisible: true, secondsVisible: false },
+      timeScale: { borderColor: C.line, timeVisible: true, secondsVisible: false, fixLeftEdge: true, fixRightEdge: true },
       handleScroll: false,
       handleScale: false,
     });
