@@ -3,7 +3,7 @@ import type { Reason, StrategyId } from './engine';
 
 const en = {
   kicker: 'Playground',
-  title: 'Backtest a strategy on real market data',
+  title: 'Backtest on real market data',
   sub: 'Pick an exchange, a pair and a window. The bot replays the real candles in your browser and marks every decision on the chart.',
   disclaimer: 'Simulation only: no orders are sent and no account is needed. Past results do not predict future results.',
   market: { last: 'Last price', change: '24h change', high: '24h high', low: '24h low', volume: '24h volume', live: 'Live', connecting: 'Connecting', offline: 'Reconnecting' },
@@ -77,7 +77,7 @@ type Copy = typeof en;
 
 const pt: Copy = {
   kicker: 'Playground',
-  title: 'Teste uma estratégia com dados reais de mercado',
+  title: 'Teste com dados reais de mercado',
   sub: 'Escolha a exchange, o par e a janela. O bot repassa os candles reais no seu navegador e marca cada decisão no gráfico.',
   disclaimer: 'Apenas simulação: nenhuma ordem é enviada e não é preciso conta. Resultados passados não garantem resultados futuros.',
   market: { last: 'Último preço', change: 'Variação 24h', high: 'Máxima 24h', low: 'Mínima 24h', volume: 'Volume 24h', live: 'Ao vivo', connecting: 'Conectando', offline: 'Reconectando' },
@@ -149,7 +149,7 @@ const pt: Copy = {
 
 const es: Copy = {
   kicker: 'Playground',
-  title: 'Prueba una estrategia con datos reales de mercado',
+  title: 'Prueba con datos reales de mercado',
   sub: 'Elige el exchange, el par y la ventana. El bot recorre las velas reales en tu navegador y marca cada decisión en el gráfico.',
   disclaimer: 'Solo simulación: no se envía ninguna orden y no necesitas cuenta. Los resultados pasados no garantizan resultados futuros.',
   market: { last: 'Último precio', change: 'Variación 24h', high: 'Máximo 24h', low: 'Mínimo 24h', volume: 'Volumen 24h', live: 'En vivo', connecting: 'Conectando', offline: 'Reconectando' },
@@ -210,7 +210,7 @@ const es: Copy = {
 
 const fr: Copy = {
   kicker: 'Playground',
-  title: 'Testez une stratégie sur des données de marché réelles',
+  title: 'Testez sur des données réelles',
   sub: 'Choisissez la plateforme, la paire et la fenêtre. Le bot rejoue les vraies bougies dans votre navigateur et marque chaque décision sur le graphique.',
   disclaimer: 'Simulation uniquement : aucun ordre n’est envoyé et aucun compte n’est nécessaire. Les performances passées ne préjugent pas des performances futures.',
   market: { last: 'Dernier prix', change: 'Variation 24 h', high: 'Plus haut 24 h', low: 'Plus bas 24 h', volume: 'Volume 24 h', live: 'En direct', connecting: 'Connexion', offline: 'Reconnexion' },
@@ -271,7 +271,7 @@ const fr: Copy = {
 
 const de: Copy = {
   kicker: 'Playground',
-  title: 'Testen Sie eine Strategie mit echten Marktdaten',
+  title: 'Testen mit echten Marktdaten',
   sub: 'Wählen Sie Börse, Paar und Zeitfenster. Der Bot spielt die echten Kerzen in Ihrem Browser ab und markiert jede Entscheidung im Chart.',
   disclaimer: 'Nur Simulation: Es werden keine Orders gesendet und kein Konto benötigt. Frühere Ergebnisse garantieren keine zukünftigen Ergebnisse.',
   market: { last: 'Letzter Kurs', change: 'Änderung 24h', high: 'Hoch 24h', low: 'Tief 24h', volume: 'Volumen 24h', live: 'Live', connecting: 'Verbinde', offline: 'Neu verbinden' },
@@ -393,7 +393,7 @@ const zh: Copy = {
 
 const ja: Copy = {
   kicker: 'Playground',
-  title: '実際の市場データで戦略を試す',
+  title: '実データで戦略を試す',
   sub: '取引所、ペア、期間を選んでください。ボットがブラウザ上で実際のローソク足を再生し、すべての判断をチャートに表示します。',
   disclaimer: 'シミュレーションのみです。注文は送信されず、アカウントも不要です。過去の結果は将来の結果を保証しません。',
   market: { last: '現在値', change: '24時間変動', high: '24時間高値', low: '24時間安値', volume: '24時間出来高', live: 'ライブ', connecting: '接続中', offline: '再接続中' },
