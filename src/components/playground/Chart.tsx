@@ -79,6 +79,9 @@ const PriceChart = forwardRef<ChartHandle, { className?: string }>(({ className 
       },
       rightPriceScale: { borderColor: C.line, scaleMargins: { top: 0.08, bottom: 0.22 } },
       timeScale: { borderColor: C.line, timeVisible: true, secondsVisible: false, barSpacing: 7, fixLeftEdge: true, fixRightEdge: true },
+      // the price axis always fits the candles in view: no dragging it, no vertical pan into empty space
+      handleScroll: { vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: false } },
     });
     // the simulated span: a flat area on its own hidden scale, filling the pane from top to bottom
     const zone = chart.addSeries(AreaSeries, {
