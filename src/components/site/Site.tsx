@@ -16,6 +16,7 @@ import StatsField from './StatsField';
 import { Gates, KeyCard, TechCell, useSpotlight } from './Panels';
 import type { MotifKind } from './Motif';
 import { VENUES } from './venues';
+import { Link } from 'react-router-dom';
 import './site.css';
 
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -243,6 +244,10 @@ const Site: React.FC = () => {
                             <li key={tg}>{tg}</li>
                           ))}
                         </ul>
+                        <Link to="/playground" className="zs-try">
+                          {c.play.try}
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
                       </div>
                     )}
                   </li>
@@ -329,6 +334,51 @@ const Site: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ---------- playground: the call to try the strategies on real data ---------- */}
+      <section className="zs-play" aria-label={c.play.kicker}>
+        <div className="zs-wrap">
+          <Link to="/playground" className="zs-play-card rv">
+            <div className="zs-play-text">
+              <span className="zs-k">
+                <b>▶</b> {c.play.kicker} <em className="zs-play-badge">{c.play.badge}</em>
+              </span>
+              <h2>{c.play.title}</h2>
+              <p>{c.play.sub}</p>
+              <ul className="zs-play-points">
+                {c.play.points.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              <span className="zs-btn primary">
+                <span>{c.play.cta}</span>
+                <ArrowRight size={16} />
+              </span>
+            </div>
+            {/* a small replay: the price line draws itself and the bot's buys and sells pop along it */}
+            <svg className="zs-play-chart" viewBox="0 0 420 220" aria-hidden="true">
+              <rect className="zs-play-zone" x="70" y="0" width="300" height="220" />
+              <polyline
+                className="zs-play-line"
+                pathLength={1}
+                points="0,150 30,138 55,146 80,118 105,126 130,96 150,108 175,84 200,98 225,70 250,86 275,112 300,94 325,120 350,104 375,78 400,66 420,58"
+              />
+              <g className="zs-play-marks">
+                <path className="is-buy" style={{ animationDelay: '0.9s' }} d="M80 132 l6 9 h-12 z" />
+                <path className="is-sell" style={{ animationDelay: '1.5s' }} d="M175 70 l6 -9 h-12 z" />
+                <path className="is-buy" style={{ animationDelay: '2.0s' }} d="M200 112 l6 9 h-12 z" />
+                <path className="is-sell" style={{ animationDelay: '2.4s' }} d="M225 56 l6 -9 h-12 z" />
+                <path className="is-buy" style={{ animationDelay: '3.0s' }} d="M275 126 l6 9 h-12 z" />
+                <path className="is-sell" style={{ animationDelay: '3.7s' }} d="M375 64 l6 -9 h-12 z" />
+              </g>
+              <g className="zs-play-flags">
+                <line x1="70" y1="0" x2="70" y2="220" />
+                <line x1="370" y1="0" x2="370" y2="220" />
+              </g>
+            </svg>
+          </Link>
         </div>
       </section>
 

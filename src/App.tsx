@@ -11,6 +11,10 @@ import Footer from './components/Footer';
 import Site, { SECTIONS } from './components/site/Site';
 import { siteCopy } from './components/site/copy';
 import { isLandingPath, LANG_CODES, LANG_PATH } from './i18n/locales';
+
+// the playground carries ccxt and the chart library: its own chunk, loaded only on that route
+const Playground = React.lazy(() => import('./components/playground/Playground'));
+export const PLAYGROUND_PATH = '/playground';
 import ZMark from './components/brand/ZMark';
 import DashboardSelector from './components/DashboardSelector';
 import CyberBackground from './components/CyberBackground';
@@ -22,7 +26,7 @@ import { signInWithRedirect, signIn } from 'aws-amplify/auth';
 // The 2D grid background belongs to the app pages; the landing draws its own.
 const PageBackground: React.FC = () => {
   const { pathname } = useLocation();
-  return isLandingPath(pathname) ? null : <CyberBackground />;
+  return isLandingPath(pathname) || pathname.startsWith(PLAYGROUND_PATH) ? null : <CyberBackground />;
 };
 
 // Navigation Component
@@ -38,13 +42,20 @@ const Navigation: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isLandingPage = isLandingPath(location.pathname);
+  const isPlayground = location.pathname.startsWith(PLAYGROUND_PATH);
   const [scrolled, setScrolled] = React.useState(false);
   const [section, setSection] = React.useState('top');
   const navCopy = siteCopy(language).nav as Record<string, string>;
   const NAV_SECTIONS: readonly string[] = SECTIONS;
 
+  const home = LANG_PATH[language as keyof typeof LANG_PATH] || '/';
+  // on the landing a section link scrolls; from another page (the playground) it goes back to the landing, at that section
   const goSection = (id: string) => {
     setMobileMenuOpen(false);
+    if (!isLandingPath(location.pathname)) {
+      navigate(`${home}#${id}`);
+      return;
+    }
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
   };
@@ -256,18 +267,18 @@ const Navigation: React.FC = () => {
               </div>
               <div>
                 <span className="nav-name">Znit<i>.io</i></span>
-                <span className="nav-tag">{t(isLandingPage ? 'landing.tagline' : 'nav.subtitle')}</span>
+                <span className="nav-tag">{t(isLandingPage || isPlayground ? 'landing.tagline' : 'nav.subtitle')}</span>
               </div>
             </Link>
 
-            {isLandingPage && (
+            {(isLandingPage || isPlayground) && (
               <div className="nav-links hidden lg:flex">
                 {NAV_SECTIONS.map((id) => (
                   <a
                     key={id}
-                    href={`#${id}`}
-                    className={`nav-link ${section === id ? 'on' : ''}`}
-                    aria-current={section === id ? 'location' : undefined}
+                    href={isLandingPage ? `#${id}` : `${home}#${id}`}
+                    className={`nav-link ${isLandingPage && section === id ? 'on' : ''}`}
+                    aria-current={isLandingPage && section === id ? 'location' : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       goSection(id);
@@ -276,6 +287,9 @@ const Navigation: React.FC = () => {
                     {navCopy[id] || id}
                   </a>
                 ))}
+                <Link to={PLAYGROUND_PATH} className={`nav-link ${isPlayground ? 'on' : ''}`} aria-current={isPlayground ? 'page' : undefined}>
+                  Playground
+                </Link>
               </div>
             )}
 
@@ -332,7 +346,7 @@ const Navigation: React.FC = () => {
                     </div>
                   )}
                 </div>
-              ) : isLandingPage ? (
+              ) : isLandingPage || isPlayground ? (
                 // Login button for landing page (only when NOT authenticated)
                 <div className="relative" ref={loginDropdownRef}>
                   <button
@@ -478,7 +492,7 @@ const Navigation: React.FC = () => {
                 >
                   <Users className="h-3 w-3" />
                 </button>
-              ) : isLandingPage ? (
+              ) : isLandingPage || isPlayground ? (
                 <button
                   onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
                   className="cyber-button text-xs px-3 py-2"
@@ -504,7 +518,7 @@ const Navigation: React.FC = () => {
       </nav>
 
       {/* Mobile Login Dropdown */}
-      {loginDropdownOpen && isLandingPage && (
+      {loginDropdownOpen && (isLandingPage || isPlayground) && (
         <div className="md:hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLoginDropdownOpen(false)}>
           <div 
             className="nav-pop relative w-full max-w-md p-6"
@@ -669,14 +683,14 @@ const Navigation: React.FC = () => {
             )}
 
 
-            {isLandingPage && (
+            {(isLandingPage || isPlayground) && (
               <ul className="nav-sheet-links">
                 {NAV_SECTIONS.map((id) => (
                   <li key={id}>
                     <a
-                      href={`#${id}`}
-                      className={`sheet-link ${section === id ? 'on' : ''}`}
-                      aria-current={section === id ? 'location' : undefined}
+                      href={isLandingPage ? `#${id}` : `${home}#${id}`}
+                      className={`sheet-link ${isLandingPage && section === id ? 'on' : ''}`}
+                      aria-current={isLandingPage && section === id ? 'location' : undefined}
                       onClick={(e) => {
                         e.preventDefault();
                         goSection(id);
@@ -686,6 +700,11 @@ const Navigation: React.FC = () => {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link to={PLAYGROUND_PATH} className={`sheet-link ${isPlayground ? 'on' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                    Playground
+                  </Link>
+                </li>
               </ul>
             )}
 
@@ -783,6 +802,14 @@ function AppContent() {
                 <Route key={c} path={LANG_PATH[c]} element={<Site />} />
               ))}
               <Route path="/dashboard-selector" element={<DashboardSelector />} />
+              <Route
+                path={PLAYGROUND_PATH}
+                element={
+                  <React.Suspense fallback={<div className="min-h-[70vh]" />}>
+                    <Playground />
+                  </React.Suspense>
+                }
+              />
             </Routes>
           </main>
           

@@ -12,8 +12,20 @@ module.exports = {
   webpack: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
+      // single ccxt exchange classes for the playground, past the package's exports map, so the bundle
+      // carries only the exchanges it uses instead of all of ccxt
+      'ccxt-src': path.resolve(__dirname, 'node_modules/ccxt/js/src'),
     },
     configure: (webpackConfig, { env }) => {
+      // the 'ccxt-src' alias points into node_modules, which CRA's ModuleScopePlugin refuses; let it through
+      webpackConfig.resolve.plugins = (webpackConfig.resolve.plugins || []).filter((p) => p.constructor.name !== 'ModuleScopePlugin');
+      // ccxt only reaches node's crypto for signing private requests, which the playground never makes
+      webpackConfig.resolve.fallback = { ...(webpackConfig.resolve.fallback || {}), crypto: false };
+      // dydx and mexc protobuf code sits behind dynamic imports ccxt never runs for these exchanges
+      webpackConfig.resolve.alias = { ...webpackConfig.resolve.alias, 'protobufjs/minimal.js': false };
+      // ccxt loads optional modules by computed name (proxy agents, wasm); harmless in the browser, but CI
+      // builds treat the resulting warning as an error
+      webpackConfig.ignoreWarnings = [...(webpackConfig.ignoreWarnings || []), { module: /node_modules[\\/]ccxt[\\/]/, message: /Critical dependency/ }];
       // sitemap.xml for https://znit.io: one entry per language page, each listing every alternate
       // (hreflang) so search engines connect the translations.
       if (env === 'production') {

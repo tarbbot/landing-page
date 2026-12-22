@@ -559,3 +559,60 @@ html.zs-page .nav-pop .bg-\[\#08061a\] { background: var(--zs-bg2); }
 }
 html.zs-page .zs-foot { background: transparent; }
 @media (max-width: 760px) { .zs-foot-word { padding: 0 20px 16px; } }
+
+/* ---------- playground call: a card after the strategies, the whole card is the link ---------- */
+.zs-play { padding: clamp(56px, 7vw, 96px) 0; border-bottom: 1px solid var(--zs-line2); }
+.zs-play-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 44px 48px;
+  color: inherit;
+  text-decoration: none;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(54, 224, 238, 0.1), transparent 55%),
+    var(--zs-bg2);
+  border: 1px solid var(--zs-line2);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  transition: border-color 0.25s, background-color 0.25s;
+}
+.zs-play-card:hover { border-color: rgba(54, 224, 238, 0.55); }
+.zs-play-card:hover .zs-btn.primary { background: #7aecf4; }
+.zs-play-card:hover .zs-btn svg { transform: translateX(3px); }
+.zs-play-card:focus-visible { outline: 2px solid var(--zs-acc); outline-offset: 4px; }
+.zs-play-text { display: grid; gap: 18px; justify-items: start; }
+.zs-play-text h2 { font-size: clamp(28px, 3vw, 40px); max-width: 18ch; }
+.zs-play-text p { color: var(--zs-ink2); max-width: 50ch; }
+.zs-play-badge { margin-left: 6px; padding: 3px 7px; font-style: normal; color: var(--zs-acc-ink); background: var(--zs-acc); letter-spacing: 0.1em; }
+.zs-play-points { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 500 12px var(--zs-mono); color: var(--zs-mute); }
+.zs-play-points li { display: inline-flex; align-items: center; gap: 8px; }
+.zs-play-points li::before { content: ''; width: 6px; height: 6px; background: var(--zs-acc); }
+.zs-play-text .zs-btn { margin-top: 6px; }
+.zs-play-chart { width: 100%; height: auto; overflow: visible; }
+.zs-play-zone { fill: rgba(54, 224, 238, 0.06); }
+.zs-play-flags line { stroke: var(--zs-acc); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.7; }
+.zs-play-line { fill: none; stroke: var(--zs-ink2); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: zs-play-draw 4.6s ease-in-out infinite; }
+.zs-play-marks path { opacity: 0; transform-box: fill-box; transform-origin: center; animation: zs-play-pop 4.6s ease-out infinite; }
+.zs-play-marks .is-buy { fill: var(--zs-up); }
+.zs-play-marks .is-sell { fill: var(--zs-down); }
+@keyframes zs-play-draw { 0% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes zs-play-pop { 0% { opacity: 0; transform: scale(0.4); } 6% { opacity: 1; transform: scale(1.25); } 12%, 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+
+/* inside an open strategy: a direct way into the playground */
+.zs-try { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font: 500 13px var(--zs-mono); letter-spacing: 0.04em; color: var(--zs-acc); text-decoration: none; }
+.zs-try:hover { text-decoration: underline; text-underline-offset: 4px; }
+.zs-try:focus-visible { outline: 2px solid var(--zs-acc); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .zs-play-card { grid-template-columns: 1fr; padding: 32px 24px; gap: 28px; }
+  .zs-play-chart { order: -1; max-height: 180px; }
+}
+@media (max-width: 760px) {
+  .zs-play { padding: 48px 0; }
+  .zs-play-text .zs-btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-play-line { animation: none; stroke-dashoffset: 0; }
+  .zs-play-marks path { animation: none; opacity: 1; }
+}
