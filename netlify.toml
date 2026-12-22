@@ -16,6 +16,19 @@
   to = "/index.html"
   status = 200
 
+# The backtest playground, a client-side route
+[[redirects]]
+  from = "/playground"
+  to = "/index.html"
+  status = 200
+
+# Bitfinex's public REST API sends no CORS headers; the playground reads its candles through our domain
+[[redirects]]
+  from = "/xapi/bitfinex/*"
+  to = "https://api-pub.bitfinex.com/:splat"
+  status = 200
+  force = true
+
 # OAuth return from Cognito, handled by the app
 [[redirects]]
   from = "/callback"

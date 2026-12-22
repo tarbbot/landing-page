@@ -8,6 +8,7 @@ export interface SiteCopy {
   market: { label: string; source: string; spread: string };
   stats: { bots: string; strategies: string; venues: string; volume: string; uptime: string };
   strat: { kicker: string; sub: string; open: string };
+  play: { kicker: string; badge: string; title: string; sub: string; cta: string; points: string[]; try: string };
   tech: { kicker: string; title: string; sub: string };
   sec: { kicker: string; title: string; sub: string; keysTitle: string; keys: string[]; gatesTitle: string; card: { read: string; trade: string; withdraw: string; ip: string; active: string; revoked: string } };
   sim: { kicker: string };
@@ -28,6 +29,7 @@ const en: SiteCopy = {
   market: { label: 'Live market', source: 'Binance public order book', spread: 'Top-of-book spread' },
   stats: { bots: 'Active bots', strategies: 'Strategies', venues: 'Exchanges', volume: 'Monthly volume', uptime: 'Uptime' },
   strat: { kicker: 'Strategies', sub: 'Each strategy runs as a live model. Pick one and change its parameters.', open: 'Open' },
+  play: { kicker: "Playground", badge: "New", title: "Test these strategies on real market data", sub: "Pick an exchange and a pair, run a bot over the real candles and watch every decision land on the chart. No account, right in your browser.", cta: "Open the playground", points: ["Binance, Bitfinex, Coinbase", "Live websocket prices", "Report at the end"], try: "Test in the playground" },
   tech: { kicker: 'Technology', title: 'Built for how exchanges work', sub: 'What sits behind every bot.' },
   sec: {
     kicker: 'Security and risk',
@@ -74,6 +76,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: 'Mercado ao vivo', source: 'Livro de ofertas público da Binance', spread: 'Spread do topo do livro' },
     stats: { bots: 'Bots ativos', strategies: 'Estratégias', venues: 'Exchanges', volume: 'Volume mensal', uptime: 'Disponibilidade' },
     strat: { kicker: 'Estratégias', sub: 'Cada estratégia roda como um modelo ao vivo. Escolha uma e mude os parâmetros.', open: 'Abrir' },
+    play: { kicker: "Playground", badge: "Novo", title: "Teste estas estratégias com dados reais de mercado", sub: "Escolha a exchange e o par, rode um bot sobre os candles reais e veja cada decisão aparecer no gráfico. Sem conta, direto no navegador.", cta: "Abrir o playground", points: ["Binance, Bitfinex, Coinbase", "Preços ao vivo por websocket", "Relatório no final"], try: "Testar no playground" },
     tech: { kicker: 'Tecnologia', title: 'Feito para o jeito que as exchanges funcionam', sub: 'O que existe por trás de cada bot.' },
     sec: {
       kicker: 'Segurança e risco',
@@ -116,6 +119,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: 'Mercado en vivo', source: 'Libro de órdenes público de Binance', spread: 'Spread del mejor precio' },
     stats: { bots: 'Bots activos', strategies: 'Estrategias', venues: 'Exchanges', volume: 'Volumen mensual', uptime: 'Disponibilidad' },
     strat: { kicker: 'Estrategias', sub: 'Cada estrategia funciona como un modelo en vivo. Elige una y cambia sus parámetros.', open: 'Abrir' },
+    play: { kicker: "Playground", badge: "Nuevo", title: "Prueba estas estrategias con datos reales de mercado", sub: "Elige el exchange y el par, ejecuta un bot sobre las velas reales y mira cada decisión en el gráfico. Sin cuenta, en tu navegador.", cta: "Abrir el playground", points: ["Binance, Bitfinex, Coinbase", "Precios en vivo por websocket", "Informe al final"], try: "Probar en el playground" },
     tech: { kicker: 'Tecnología', title: 'Hecho para cómo funcionan los exchanges', sub: 'Lo que hay detrás de cada bot.' },
     sec: {
       kicker: 'Seguridad y riesgo',
@@ -158,6 +162,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: 'Marché en direct', source: 'Carnet d’ordres public de Binance', spread: 'Spread au meilleur prix' },
     stats: { bots: 'Bots actifs', strategies: 'Stratégies', venues: 'Plateformes', volume: 'Volume mensuel', uptime: 'Disponibilité' },
     strat: { kicker: 'Stratégies', sub: 'Chaque stratégie tourne comme un modèle en direct. Choisissez-en une et changez ses paramètres.', open: 'Ouvrir' },
+    play: { kicker: "Playground", badge: "Nouveau", title: "Testez ces stratégies sur des données de marché réelles", sub: "Choisissez la plateforme et la paire, lancez un bot sur les vraies bougies et voyez chaque décision sur le graphique. Sans compte, dans votre navigateur.", cta: "Ouvrir le playground", points: ["Binance, Bitfinex, Coinbase", "Prix en direct par websocket", "Rapport à la fin"], try: "Tester dans le playground" },
     tech: { kicker: 'Technologie', title: 'Conçu pour le fonctionnement réel des plateformes', sub: 'Ce qu’il y a derrière chaque bot.' },
     sec: {
       kicker: 'Sécurité et risque',
@@ -200,6 +205,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: 'Live-Markt', source: 'Öffentliches Orderbuch von Binance', spread: 'Spread am besten Kurs' },
     stats: { bots: 'Aktive Bots', strategies: 'Strategien', venues: 'Börsen', volume: 'Monatsvolumen', uptime: 'Verfügbarkeit' },
     strat: { kicker: 'Strategien', sub: 'Jede Strategie läuft als Live-Modell. Wählen Sie eine und ändern Sie die Parameter.', open: 'Öffnen' },
+    play: { kicker: "Playground", badge: "Neu", title: "Testen Sie diese Strategien mit echten Marktdaten", sub: "Wählen Sie Börse und Paar, lassen Sie einen Bot über die echten Kerzen laufen und sehen Sie jede Entscheidung im Chart. Ohne Konto, direkt im Browser.", cta: "Playground öffnen", points: ["Binance, Bitfinex, Coinbase", "Live-Kurse per Websocket", "Bericht am Ende"], try: "Im Playground testen" },
     tech: { kicker: 'Technologie', title: 'Gebaut für die Arbeitsweise der Börsen', sub: 'Was hinter jedem Bot steckt.' },
     sec: {
       kicker: 'Sicherheit und Risiko',
@@ -242,6 +248,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: '实时行情', source: 'Binance 公开订单簿', spread: '最优买卖价差' },
     stats: { bots: '活跃机器人', strategies: '策略', venues: '交易所', volume: '月交易量', uptime: '可用率' },
     strat: { kicker: '策略', sub: '每种策略都以实时模型运行。选择一种并调整参数。', open: '打开' },
+    play: { kicker: "Playground", badge: "\u65b0", title: "用真实市场数据测试这些策略", sub: "选择交易所和交易对，让机器人在真实K线上运行，并在图表上看到每个决策。无需账户，直接在浏览器中运行。", cta: "打开 Playground", points: ["Binance、Bitfinex、Coinbase", "Websocket 实时价格", "结束后生成报告"], try: "在 Playground 中测试" },
     tech: { kicker: '技术', title: '按交易所的真实运作方式构建', sub: '每个机器人背后的支撑。' },
     sec: {
       kicker: '安全与风险',
@@ -284,6 +291,7 @@ export const SITE_COPY: Record<string, SiteCopy> = {
     market: { label: 'ライブ市場', source: 'Binance 公開板情報', spread: '最良気配のスプレッド' },
     stats: { bots: '稼働中のボット', strategies: '戦略', venues: '取引所', volume: '月間取引高', uptime: '稼働率' },
     strat: { kicker: '戦略', sub: '各戦略はライブモデルとして動きます。ひとつ選んでパラメーターを変えてください。', open: '開く' },
+    play: { kicker: "Playground", badge: "\u65b0\u6a5f\u80fd", title: "実際の市場データでこれらの戦略を試す", sub: "取引所とペアを選び、実際のローソク足でボットを動かして、すべての判断をチャートで確認できます。アカウント不要、ブラウザだけで。", cta: "Playground を開く", points: ["Binance、Bitfinex、Coinbase", "Websocket のライブ価格", "最後にレポート"], try: "Playground で試す" },
     tech: { kicker: 'テクノロジー', title: '取引所の実際の仕組みに合わせて設計', sub: 'すべてのボットを支えるもの。' },
     sec: {
       kicker: 'セキュリティとリスク',
