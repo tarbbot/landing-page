@@ -38,6 +38,16 @@ type Run = 'idle' | 'running' | 'paused' | 'done';
 
 const digitsFor = (p: number) => (p >= 1000 ? 2 : p >= 10 ? 2 : p >= 1 ? 3 : 4);
 
+// skeletons: a shimmering bar in place of a value still on its way
+const Skel: React.FC<{ w: string }> = ({ w }) => <i className="zs-skel" style={{ width: w }} />;
+const SKEL_ROWS = ['6ch', '5ch', '7ch', '5ch', '6ch', '4ch', '7ch', '5ch', '6ch', '5ch'];
+// a loose price path, as [top %, height %] per candle, drawn while the real candles load
+const SKEL_CANDLES = Array.from({ length: 48 }, (_, i) => {
+  const mid = 46 - Math.sin(i / 6) * 14 - Math.sin(i / 2.3) * 4;
+  const h = 6 + ((i * 7) % 9);
+  return [Math.round(mid - h / 2), h] as const;
+});
+
 const Playground: React.FC = () => {
   const { language } = useLanguage();
   const copy = pgCopy(language);
@@ -326,7 +336,7 @@ const Playground: React.FC = () => {
             ))}
           </div>
           <div className="pg-quote">
-            <span className={`pg-price ${changeTone}`}>{fmtPrice(ticker?.last)}</span>
+            <span className={`pg-price ${changeTone}`}>{ticker?.last == null ? <Skel w="9ch" /> : fmtPrice(ticker.last)}</span>
             <span className={`pg-live ${live ? 'on' : ''}`}>
               <i />
               {live ? copy.market.live : copy.market.connecting}
@@ -335,20 +345,20 @@ const Playground: React.FC = () => {
           <dl className="pg-stats">
             <div>
               <dt>{copy.market.change}</dt>
-              <dd className={changeTone}>{ticker?.change === null || ticker?.change === undefined ? '—' : `${ticker.change >= 0 ? '+' : ''}${ticker.change.toFixed(2)}%`}</dd>
+              <dd className={changeTone}>{!ticker ? <Skel w="6ch" /> : ticker.change === null ? '—' : `${ticker.change >= 0 ? '+' : ''}${ticker.change.toFixed(2)}%`}</dd>
             </div>
             <div>
               <dt>{copy.market.high}</dt>
-              <dd>{fmtPrice(ticker?.high)}</dd>
+              <dd>{!ticker ? <Skel w="9ch" /> : fmtPrice(ticker.high)}</dd>
             </div>
             <div>
               <dt>{copy.market.low}</dt>
-              <dd>{fmtPrice(ticker?.low)}</dd>
+              <dd>{!ticker ? <Skel w="9ch" /> : fmtPrice(ticker.low)}</dd>
             </div>
             <div>
               <dt>{copy.market.volume}</dt>
               <dd>
-                {fmtCompact(ticker?.volume ?? null)} <em>{quote}</em>
+                {!ticker ? <Skel w="8ch" /> : fmtCompact(ticker.volume ?? null)} <em>{quote}</em>
               </dd>
             </div>
           </dl>
@@ -375,9 +385,16 @@ const Playground: React.FC = () => {
             {loadState !== 'ok' && (
               <div className="pg-chart-cover">
                 {loadState === 'loading' ? (
-                  <span className="pg-mono pg-dim">
-                    {copy.chart.loading} {venueOf(venue).name}…
-                  </span>
+                  <>
+                    <span className="zs-sr" role="status">
+                      {copy.chart.loading} {venueOf(venue).name}…
+                    </span>
+                    <div className="pg-chart-skel" aria-hidden="true">
+                      {SKEL_CANDLES.map(([top, h], i) => (
+                        <i key={i} className="zs-skel" style={{ top: `${top}%`, height: `${h}%`, animationDelay: `${(i % 12) * 0.06}s` }} />
+                      ))}
+                    </div>
+                  </>
                 ) : (
                   <>
                     <span>{copy.chart.failed}</span>
@@ -571,7 +588,36 @@ const Playground: React.FC = () => {
             bookState === 'off' ? (
               <p className="pg-empty">{copy.book.off}</p>
             ) : !depth ? (
-              <p className="pg-empty">{copy.book.wait}</p>
+              <div className="pg-depth" aria-busy="true">
+                <span className="zs-sr" role="status">
+                  {copy.book.wait}
+                </span>
+                {[0, 1].map((half) => (
+                  <React.Fragment key={half}>
+                    {half === 1 && (
+                      <div className="pg-mid">
+                        <Skel w="10ch" />
+                        <Skel w="8ch" />
+                      </div>
+                    )}
+                    <div className={`pg-side ${half ? 'is-bids' : 'is-asks'}`}>
+                      {SKEL_ROWS.map((w, i) => (
+                        <div key={i} className="pg-row">
+                          <span>
+                            <Skel w="9ch" />
+                          </span>
+                          <span>
+                            <Skel w={w} />
+                          </span>
+                          <span>
+                            <Skel w="5ch" />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </React.Fragment>
+                ))}
+              </div>
             ) : (
               <div className="pg-depth">
                 <div className="pg-side is-asks">
@@ -602,6 +648,20 @@ const Playground: React.FC = () => {
             )
           ) : (
             <div className="pg-tape">
+              {!tape.length &&
+                [...SKEL_ROWS, ...SKEL_ROWS].map((w, i) => (
+                  <div key={`s${i}`} className="pg-row">
+                    <span>
+                      <Skel w="9ch" />
+                    </span>
+                    <span>
+                      <Skel w={w} />
+                    </span>
+                    <span>
+                      <Skel w="7ch" />
+                    </span>
+                  </div>
+                ))}
               {tape.map((t) => (
                 <div key={t.id} className={`pg-row ${t.side === 'buy' ? 'is-bid' : 'is-ask'}`}>
                   <span>{fmtPrice(t.price)}</span>

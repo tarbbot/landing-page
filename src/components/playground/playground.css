@@ -83,6 +83,8 @@
 .pg-chart-box { position: relative; height: 520px; }
 .pg-chart { position: absolute; inset: 0; }
 .pg-chart-cover { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(13, 15, 18, 0.82); font-size: 14px; color: var(--zs-ink2); }
+.pg-chart-skel { position: absolute; inset: 24px 72px 44px 16px; display: flex; justify-content: space-between; }
+.pg-chart-skel i { position: relative; display: block; width: 1.2%; border-radius: 1px; opacity: 0.9; }
 .pg-progress { height: 2px; background: var(--zs-line); }
 .pg-progress i { display: block; height: 100%; background: var(--zs-acc); box-shadow: 0 0 10px rgba(54, 224, 238, 0.6); transition: width 0.1s linear; }
 

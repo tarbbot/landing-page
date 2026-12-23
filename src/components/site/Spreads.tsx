@@ -93,12 +93,12 @@ const Spreads: React.FC<{ label: string; source: string; spread: string; locale:
                 {(rows || SYMBOLS.map((s) => ({ symbol: s, last: NaN, change: NaN, bps: NaN }))).map((r) => (
                   <li key={r.symbol}>
                     <b>{pair(r.symbol)}</b>
-                    <span className="p">{Number.isFinite(r.last) ? price(r.last) : '·'}</span>
+                    <span className="p">{Number.isFinite(r.last) ? price(r.last) : <i className="zs-skel" style={{ width: '9ch' }} />}</span>
                     <span className={`c ${r.change > 0 ? 'up' : r.change < 0 ? 'down' : ''}`}>
-                      {Number.isFinite(r.change) ? `${r.change > 0 ? '+' : ''}${r.change.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : ''}
+                      {Number.isFinite(r.change) ? `${r.change > 0 ? '+' : ''}${r.change.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : <i className="zs-skel" style={{ width: '6ch' }} />}
                     </span>
                     <span className="s" title={spread}>
-                      {Number.isFinite(r.bps) ? `${bps(r.bps)} bps` : ''}
+                      {Number.isFinite(r.bps) ? `${bps(r.bps)} bps` : <i className="zs-skel" style={{ width: '7ch' }} />}
                     </span>
                   </li>
                 ))}

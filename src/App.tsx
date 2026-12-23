@@ -805,7 +805,23 @@ function AppContent() {
               <Route
                 path={PLAYGROUND_PATH}
                 element={
-                  <React.Suspense fallback={<div className="min-h-[70vh]" />}>
+                  <React.Suspense
+                    fallback={
+                      <div className="zs-pg-fallback" aria-busy="true">
+                        <div className="h">
+                          <i className="zs-skel" />
+                          <i className="zs-skel" />
+                        </div>
+                        <div className="bar">
+                          <i className="zs-skel" />
+                        </div>
+                        <div className="grid">
+                          <i className="zs-skel" />
+                          <i className="zs-skel" />
+                        </div>
+                      </div>
+                    }
+                  >
                     <Playground />
                   </React.Suspense>
                 }

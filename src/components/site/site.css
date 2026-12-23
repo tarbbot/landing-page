@@ -616,3 +616,33 @@ html.zs-page .zs-foot { background: transparent; }
   .zs-play-line { animation: none; stroke-dashoffset: 0; }
   .zs-play-marks path { animation: none; opacity: 1; }
 }
+
+/* ---------- skeletons: a shimmering bar where data is on its way ---------- */
+.zs-skel {
+  display: inline-block;
+  width: 6ch;
+  height: 0.8em;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--zs-bg3) 0%, #20262c 50%, var(--zs-bg3) 100%);
+  background-size: 200% 100%;
+  animation: zs-skel 1.4s ease-in-out infinite;
+}
+@keyframes zs-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.zs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the playground's stand-in while its code loads: a head, the market bar and the terminal grid */
+.zs-pg-fallback { display: grid; gap: 14px; max-width: 1480px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 48px) 64px; }
+.zs-pg-fallback .zs-skel { display: block; width: 100%; height: 100%; border-radius: 0; }
+.zs-pg-fallback .h { display: grid; gap: 14px; padding-bottom: 18px; }
+.zs-pg-fallback .h .zs-skel:first-child { width: 12ch; height: 12px; }
+.zs-pg-fallback .h .zs-skel:last-child { width: min(560px, 80%); height: 40px; }
+.zs-pg-fallback .bar { height: 54px; }
+.zs-pg-fallback .grid { display: grid; grid-template-columns: 2fr 340px; gap: 14px; height: 520px; }
+@media (max-width: 760px) {
+  .zs-pg-fallback .grid { grid-template-columns: 1fr; height: auto; }
+  .zs-pg-fallback .grid > :first-child { height: 380px; }
+  .zs-pg-fallback .grid > :last-child { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-skel { animation: none; }
+}
