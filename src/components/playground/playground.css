@@ -126,7 +126,7 @@
 .pg-wallet dd em { font-size: 11px; }
 
 /* ---------- decisions, book, tape ---------- */
-.pg-log, .pg-book { height: 400px; }
+.pg-log, .pg-book { height: 420px; }
 .pg-empty { padding: 20px 16px; font-size: 13px; color: var(--zs-mute); }
 .pg-log-list { overflow-y: auto; flex: 1; }
 .pg-log-list li {
@@ -149,6 +149,11 @@
 .pg-cols span:nth-child(n + 2), .pg-row span:nth-child(n + 2) { text-align: right; }
 .pg-depth, .pg-tape { flex: 1; overflow: hidden; font: 400 12px/1 var(--zs-mono); font-variant-numeric: tabular-nums; }
 .pg-tape { overflow-y: auto; }
+/* asks and bids split the space evenly around the mid price: when the panel is short, each side drops its rows farthest from the mid */
+.pg-depth { display: flex; flex-direction: column; min-height: 0; }
+.pg-side { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.pg-side.is-asks { justify-content: flex-end; }
+.pg-side .pg-row, .pg-mid { flex-shrink: 0; }
 .pg-row { position: relative; height: 15px; align-items: center; }
 .pg-row i { position: absolute; top: 0; bottom: 0; right: 0; }
 .pg-row span { position: relative; }
@@ -205,7 +210,7 @@
   .pg-chart-box { height: 380px; }
   .pg-chart-panel .pg-panel-h { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
   .pg-chart-panel .pg-seg button { padding: 6px 8px; }
-  .pg-log, .pg-book { height: 340px; }
+  .pg-log, .pg-book { height: 430px; }
   .pg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-kpi:nth-child(n) { border-left: 1px solid var(--zs-line); border-top: 1px solid var(--zs-line); }
   .pg-kpi:nth-child(2n + 1) { border-left: 0; }
