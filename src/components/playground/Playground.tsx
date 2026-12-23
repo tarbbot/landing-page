@@ -574,26 +574,30 @@ const Playground: React.FC = () => {
               <p className="pg-empty">{copy.book.wait}</p>
             ) : (
               <div className="pg-depth">
-                {depth.askRows.map((r) => (
+                <div className="pg-side is-asks">
+                  {depth.askRows.map((r) => (
                   <div key={`a${r.p}`} className="pg-row is-ask">
                     <i style={{ width: `${(r.t / depth.max) * 100}%` }} />
                     <span>{fmtPrice(r.p)}</span>
                     <span>{r.q.toLocaleString(locale, { maximumFractionDigits: 4 })}</span>
                     <span>{r.t.toLocaleString(locale, { maximumFractionDigits: 3 })}</span>
                   </div>
-                ))}
+                  ))}
+                </div>
                 <div className="pg-mid">
                   <b className={changeTone}>{fmtPrice(depth.mid)}</b>
                   <span className="pg-dim">spread {fmtPrice(depth.spread)}</span>
                 </div>
-                {depth.bidRows.map((r) => (
+                <div className="pg-side is-bids">
+                  {depth.bidRows.map((r) => (
                   <div key={`b${r.p}`} className="pg-row is-bid">
                     <i style={{ width: `${(r.t / depth.max) * 100}%` }} />
                     <span>{fmtPrice(r.p)}</span>
                     <span>{r.q.toLocaleString(locale, { maximumFractionDigits: 4 })}</span>
                     <span>{r.t.toLocaleString(locale, { maximumFractionDigits: 3 })}</span>
                   </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )
           ) : (
