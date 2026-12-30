@@ -32,6 +32,7 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-23:** `html.zs-page` passa a ter um único dono, a rota (em `App.tsx`). Antes, a landing e o playground punham e tiravam a classe por conta própria; ao voltar do playground, a limpeza dele rodava por último e apagava a classe, e o rodapé opaco escondia o Z de partículas. Foi a mesma causa do logo roxo corrigido no PR #8.
 - **2026-12-29:** hero com o relevo do livro de ofertas real (BTC/USDT, Binance); sem dado, forma neutra e sem legenda.
 - **2026-12-30:** o relevo virou gráfico de ofertas legível: barras, visão quase de frente, preço, compradores, vendedores e spread. O relevo era bonito, mas ninguém entendia o que via.
+- **2026-12-30:** o scroll define o destino das partículas, não a velocidade delas: gráfico, Z e poeira seguem com inércia e velocidade máxima. O scroll da página não é segurado, porque isso atrapalha teclado, trackpad e leitores de tela.
 - **2026-12-30:** livro lido com um snapshot e depois só as mudanças pelo websocket. Consultar o snapshot em intervalos fez a Binance bloquear o IP (HTTP 418) nos testes; não voltar a fazer isso.
 - **2026-12-29:** playground com uma URL por idioma e indexável; antes a rota pedia `noindex`.
 - **2026-12-29:** HTML pré-renderizado visível, como primeira pintura; `app.html` separado para as rotas da conta.
