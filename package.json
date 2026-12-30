@@ -64,7 +64,8 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build && node scripts/seo.cjs",
-    "test": "craco test"
+    "test": "craco test",
+    "test:seo": "node --test scripts/seo.test.cjs"
   },
   "browserslist": {
     "production": [

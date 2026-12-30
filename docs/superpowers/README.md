@@ -12,6 +12,7 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 | SEO | `specs/2026-12-21-seo-design.md` | `plans/2026-12-21-seo.md` | commit direto `ab358c2` |
 | Playground de backtest | `specs/2026-12-21-playground-design.md` | `plans/2026-12-21-playground.md` | #7 a #11 |
 | Skeletons de carregamento | `specs/2026-12-23-loading-skeletons-design.md` | `plans/2026-12-23-loading-skeletons.md` | #12 |
+| Landing profissional: imersão, dispositivos, SEO e desempenho | `specs/2026-12-29-landing-pro-design.md` | `plans/2026-12-29-landing-pro.md` | branch `feat/landing-pro` |
 
 ## Linha do tempo das decisões
 
@@ -29,12 +30,20 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-22:** gráfico do playground preso aos candles nos dois eixos.
 - **2026-12-23:** livro de ofertas com metades iguais; skeletons onde o dado ainda está chegando.
 - **2026-12-23:** `html.zs-page` passa a ter um único dono, a rota (em `App.tsx`). Antes, a landing e o playground punham e tiravam a classe por conta própria; ao voltar do playground, a limpeza dele rodava por último e apagava a classe, e o rodapé opaco escondia o Z de partículas. Foi a mesma causa do logo roxo corrigido no PR #8.
+- **2026-12-29:** hero com o relevo do livro de ofertas real (BTC/USDT, Binance); sem dado, forma neutra e sem legenda.
+- **2026-12-29:** playground com uma URL por idioma e indexável; antes a rota pedia `noindex`.
+- **2026-12-29:** HTML pré-renderizado visível, como primeira pintura; `app.html` separado para as rotas da conta.
+- **2026-12-29:** o link "Testar no playground" fica só em market making, a única das quatro estratégias que o playground roda.
+- **2026-12-29:** simulador antigo removido de `Site.tsx`; o playground o substituiu.
+- **2026-12-29:** login no celular volta a aceitar toque; antes, tocar num campo fechava a janela.
+- **2026-12-29:** Three.js e Amplify fora do bundle principal; fontes no nosso domínio.
 
 ## Pendências abertas
 
-- `theme-color` e `og-image.png` com a paleta antiga.
-- SEO do `/playground` (página pré-renderizada e sitemap).
-- Schema `Organization`, páginas por estratégia e por exchange, FAQ.
+- **Segurança, prioridade:** `public/index.html` carrega `rrweb@latest` do unpkg e um gravador de um CloudFront de terceiros em todas as páginas, inclusive onde se digita senha. Sem versão fixa e sem `integrity`, quem controlar esses endereços roda código no site. O comentário no HTML pede para não remover; o time precisa decidir.
+- O botão "Continuar com Apple" sempre responde "acesso negado": o provedor não existe. Remover ou implementar.
+
+- Páginas por estratégia e por exchange, para buscas além de "znit".
 - Estratégias de arbitragem e mais exchanges no playground.
-- Testes automatizados (o projeto não tem nenhum).
+- Testes automatizados da interface e do motor de backtest (hoje só o SEO tem: `npm run test:seo`, depois do build).
 - Dados do time: números reais, razão social, contato e redes sociais.

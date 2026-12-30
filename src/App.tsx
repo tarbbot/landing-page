@@ -10,23 +10,22 @@ import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
 import Site, { SECTIONS } from './components/site/Site';
 import { siteCopy } from './components/site/copy';
-import { isLandingPath, LANG_CODES, LANG_PATH } from './i18n/locales';
+import { isLandingPath, isPlaygroundPath, LANG_CODES, LANG_PATH, PLAYGROUND_PATH } from './i18n/locales';
 
 // the playground carries ccxt and the chart library: its own chunk, loaded only on that route
 const Playground = React.lazy(() => import('./components/playground/Playground'));
-export const PLAYGROUND_PATH = '/playground';
+// Amplify too: it loads after the page is up (see lib/auth.ts)
+const loadAuth = () => import('./lib/auth');
 import ZMark from './components/brand/ZMark';
 import DashboardSelector from './components/DashboardSelector';
 import CyberBackground from './components/CyberBackground';
 import "./App.css";
 import "./nav.css";
-import './amplifyConfig';
-import { signInWithRedirect, signIn } from 'aws-amplify/auth';
 
 // The 2D grid background belongs to the app pages; the landing draws its own.
 const PageBackground: React.FC = () => {
   const { pathname } = useLocation();
-  const zsPage = isLandingPath(pathname) || pathname.startsWith(PLAYGROUND_PATH);
+  const zsPage = isLandingPath(pathname) || isPlaygroundPath(pathname);
   // html.zs-page (the landing's look: transparent footer for the spores, cyan logo) has one owner, the route.
   // When the landing and the playground each set it on mount and cleared it on unmount, going from the
   // playground back to the landing ran the playground's cleanup last and left the class off.
@@ -49,13 +48,14 @@ const Navigation: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isLandingPage = isLandingPath(location.pathname);
-  const isPlayground = location.pathname.startsWith(PLAYGROUND_PATH);
+  const isPlayground = isPlaygroundPath(location.pathname);
   const [scrolled, setScrolled] = React.useState(false);
   const [section, setSection] = React.useState('top');
   const navCopy = siteCopy(language).nav as Record<string, string>;
   const NAV_SECTIONS: readonly string[] = SECTIONS;
 
-  const home = LANG_PATH[language as keyof typeof LANG_PATH] || '/';
+  const home = LANG_PATH[language];
+  const playground = PLAYGROUND_PATH[language];
   // on the landing a section link scrolls; from another page (the playground) it goes back to the landing, at that section
   const goSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -84,6 +84,12 @@ const Navigation: React.FC = () => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // the page behind an open menu stays where it is
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('nav-locked', mobileMenuOpen);
+    return () => document.documentElement.classList.remove('nav-locked');
+  }, [mobileMenuOpen]);
 
   // The landing page announces which section is on screen (it also handles the stacked sheets)
   React.useEffect(() => {
@@ -133,7 +139,9 @@ const Navigation: React.FC = () => {
   // Close dropdown when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (loginDropdownRef.current && !loginDropdownRef.current.contains(event.target as Node)) {
+      // the phone login is a sheet outside the header: a tap in it is not a tap outside (its backdrop closes it)
+      const inSheet = (event.target as Element).closest?.('[data-login-sheet]');
+      if (!inSheet && loginDropdownRef.current && !loginDropdownRef.current.contains(event.target as Node)) {
         setLoginDropdownOpen(false);
       }
       if (userDropdownRef.current && !userDropdownRef.current.contains(event.target as Node)) {
@@ -162,7 +170,7 @@ const Navigation: React.FC = () => {
 
   const handleSignOut = async () => {
     try {
-      const { signOut } = await import('aws-amplify/auth');
+      const { signOut } = await loadAuth();
       await signOut();
       localStorage.clear();
       setIsAuthenticated(false);
@@ -185,6 +193,7 @@ const Navigation: React.FC = () => {
     setIsLoggingIn(true);
 
     try {
+      const { signIn, fetchAuthSession } = await loadAuth();
       const { isSignedIn } = await signIn({
         username: loginForm.email,
         password: loginForm.password,
@@ -192,7 +201,6 @@ const Navigation: React.FC = () => {
 
       if (isSignedIn) {
         // Get tokens and save to localStorage
-        const { fetchAuthSession } = await import('aws-amplify/auth');
         const session = await fetchAuthSession();
 
         if (session.tokens) {
@@ -232,6 +240,7 @@ const Navigation: React.FC = () => {
     if (provider === 'google') {
       try {
         setIsLoggingIn(true);
+        const { signInWithRedirect } = await loadAuth();
         await signInWithRedirect({ provider: 'Google' });
       } catch (error) {
         console.error('Google login error:', error);
@@ -265,7 +274,7 @@ const Navigation: React.FC = () => {
               onClick={(e) => {
                 if (isLandingPage) {
                   e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
                 }
               }}
             >
@@ -294,14 +303,14 @@ const Navigation: React.FC = () => {
                     {navCopy[id] || id}
                   </a>
                 ))}
-                <Link to={PLAYGROUND_PATH} className={`nav-link ${isPlayground ? 'on' : ''}`} aria-current={isPlayground ? 'page' : undefined}>
+                <Link to={playground} className={`nav-link ${isPlayground ? 'on' : ''}`} aria-current={isPlayground ? 'page' : undefined}>
                   Playground
                 </Link>
               </div>
             )}
 
-            {/* Desktop Right Side */}
-            <div className="hidden md:flex items-center space-x-4">
+            {/* Right side, tablets and up */}
+            <div className="hidden md:flex items-center space-x-4 md:max-lg:ml-auto">
               <LanguageSelector />
 
               {isAuthenticated ? (
@@ -368,7 +377,7 @@ const Navigation: React.FC = () => {
 
                   {/* Login Dropdown */}
                   {loginDropdownOpen && (
-                    <div className="nav-pop login-dropdown absolute right-0 mt-3 w-80 p-6 z-50">
+                    <div className="nav-pop login-dropdown absolute right-0 mt-3 w-80 p-6 z-50" role="dialog" aria-label={t('login.title')}>
                       <div className="flex items-center justify-between mb-6">
                         <h3 className="text-xl font-bold gradient-text">{t('login.title')}</h3>
                         <button
@@ -389,6 +398,9 @@ const Navigation: React.FC = () => {
                           </Label>
                           <Input
                             id="email"
+                            name="email"
+                            autoComplete="email"
+                            autoFocus
                             type="email"
                             placeholder={t('login.emailPlaceholder')}
                             value={loginForm.email}
@@ -404,6 +416,8 @@ const Navigation: React.FC = () => {
                           </Label>
                           <Input
                             id="password"
+                            name="password"
+                            autoComplete="current-password"
                             type="password"
                             placeholder={t('login.passwordPlaceholder')}
                             value={loginForm.password}
@@ -479,10 +493,11 @@ const Navigation: React.FC = () => {
               ) : null}
             </div>
 
-            {/* Mobile Right Side */}
-            <div className="flex md:hidden items-center space-x-3">
+            {/* Right side on phones; the menu button serves tablets too, where the section links do not fit */}
+            <div className="flex lg:hidden items-center space-x-2 md:ml-3">
               {/* Language Flag */}
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 className="nav-flag"
                 aria-label={t('ui.language')}
@@ -493,19 +508,20 @@ const Navigation: React.FC = () => {
               {/* Login (mobile) */}
               {isAuthenticated ? (
                 <button
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="cyber-button text-xs px-3 py-2"
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="cyber-button nav-icon-btn"
                   aria-label={t('ui.userMenu')}
                 >
-                  <Users className="h-3 w-3" />
+                  <Users className="h-4 w-4" />
                 </button>
               ) : isLandingPage || isPlayground ? (
                 <button
                   onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
-                  className="cyber-button text-xs px-3 py-2"
+                  className="cyber-button nav-icon-btn"
                   aria-label={t('nav.login')}
                 >
-                  <Users className="h-3 w-3" />
+                  <Users className="h-4 w-4" />
                 </button>
               ) : null}
 
@@ -526,9 +542,12 @@ const Navigation: React.FC = () => {
 
       {/* Mobile Login Dropdown */}
       {loginDropdownOpen && (isLandingPage || isPlayground) && (
-        <div className="md:hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLoginDropdownOpen(false)}>
+        <div data-login-sheet className="md:hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setLoginDropdownOpen(false)}>
           <div 
             className="nav-pop relative w-full max-w-md p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('login.title')}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
@@ -551,6 +570,9 @@ const Navigation: React.FC = () => {
                 </Label>
                 <Input
                   id="mobile-email"
+                  name="email"
+                  autoComplete="email"
+                  autoFocus
                   type="email"
                   placeholder={t('login.emailPlaceholder')}
                   value={loginForm.email}
@@ -566,6 +588,8 @@ const Navigation: React.FC = () => {
                 </Label>
                 <Input
                   id="mobile-password"
+                  name="password"
+                  autoComplete="current-password"
                   type="password"
                   placeholder={t('login.passwordPlaceholder')}
                   value={loginForm.password}
@@ -641,17 +665,23 @@ const Navigation: React.FC = () => {
 
       {/* Mobile Menu Overlay - Outside of nav */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}>
+        <div className="lg:hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}>
           <div 
-            className="absolute right-0 top-0 h-full w-72 nav-sheet mobile-menu-panel overflow-y-auto"
+            className="absolute right-0 top-0 h-full w-80 max-w-[86vw] nav-sheet mobile-menu-panel overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('ui.menu')}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <div className="flex justify-between items-center p-6 border-b border-purple-500/20">
               <span className="text-xl font-bold gradient-text">{t('ui.menu')}</span>
               <button
+                type="button"
+                autoFocus
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-purple-400 hover:text-purple-300"
+                className="nav-close text-purple-400 hover:text-purple-300"
+                aria-label={t('ui.closeMenu')}
               >
                 <svg aria-hidden="true" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -708,7 +738,7 @@ const Navigation: React.FC = () => {
                   </li>
                 ))}
                 <li>
-                  <Link to={PLAYGROUND_PATH} className={`sheet-link ${isPlayground ? 'on' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                  <Link to={playground} className={`sheet-link ${isPlayground ? 'on' : ''}`} onClick={() => setMobileMenuOpen(false)}>
                     Playground
                   </Link>
                 </li>
@@ -754,8 +784,8 @@ const Navigation: React.FC = () => {
 const ScrollToTop: React.FC = () => {
   const location = useLocation();
 
-  // A language switch moves between landing URLs; that must not throw the visitor back to the top.
-  const key = isLandingPath(location.pathname) ? 'landing' : location.pathname;
+  // A language switch moves between the URLs of one page; that must not throw the visitor back to the top.
+  const key = isLandingPath(location.pathname) ? 'landing' : isPlaygroundPath(location.pathname) ? 'playground' : location.pathname;
   React.useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
   }, [key]); // eslint-disable-line
@@ -770,7 +800,7 @@ function AppContent() {
   React.useEffect(() => {
     const handleOAuthCallback = async () => {
       try {
-        const { getCurrentUser, fetchAuthSession } = await import('aws-amplify/auth');
+        const { getCurrentUser, fetchAuthSession } = await loadAuth();
 
         // Check if user is authenticated
         const user = await getCurrentUser();
@@ -809,8 +839,10 @@ function AppContent() {
                 <Route key={c} path={LANG_PATH[c]} element={<Site />} />
               ))}
               <Route path="/dashboard-selector" element={<DashboardSelector />} />
+              {LANG_CODES.map((c) => (
               <Route
-                path={PLAYGROUND_PATH}
+                  key={c}
+                  path={PLAYGROUND_PATH[c]}
                 element={
                   <React.Suspense
                     fallback={
@@ -833,6 +865,7 @@ function AppContent() {
                   </React.Suspense>
                 }
               />
+              ))}
             </Routes>
           </main>
           

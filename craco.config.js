@@ -29,20 +29,23 @@ module.exports = {
       // sitemap.xml for https://znit.io: one entry per language page, each listing every alternate
       // (hreflang) so search engines connect the translations.
       if (env === 'production') {
-        const { LANG_PATH, HREFLANG, LANG_CODES } = load('src/i18n/locales.ts');
-        const alternates = [
-          ...LANG_CODES.map((c) => ({ lang: HREFLANG[c], url: SITE + LANG_PATH[c] })),
-          { lang: 'x-default', url: SITE + LANG_PATH['en-US'] },
-        ];
+        const { LANG_PATH, PLAYGROUND_PATH, HREFLANG, LANG_CODES } = load('src/i18n/locales.ts');
+        // the landing and the playground, each with one entry per language
+        const entries = [LANG_PATH, PLAYGROUND_PATH].flatMap((paths, page) =>
+          LANG_CODES.map((c) => ({
+            path: paths[c],
+            priority: page ? 0.7 : c === 'en-US' ? 1.0 : 0.8,
+            changefreq: 'weekly',
+            links: [
+              ...LANG_CODES.map((x) => ({ lang: HREFLANG[x], url: SITE + paths[x] })),
+              { lang: 'x-default', url: SITE + paths['en-US'] },
+            ],
+          }))
+        );
         webpackConfig.plugins.push(
           new SitemapPlugin({
             base: SITE,
-            paths: LANG_CODES.map((c) => ({
-              path: LANG_PATH[c],
-              priority: c === 'en-US' ? 1.0 : 0.8,
-              changefreq: 'weekly',
-              links: alternates,
-            })),
+            paths: entries,
             options: { filename: 'sitemap.xml', lastmod: true, skipgzip: true },
           })
         );
