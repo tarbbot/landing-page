@@ -43,7 +43,7 @@ Build de produção servido localmente, Chrome, 7 telas: 360 x 740, 390 x 844, 8
 
 ## O que muda
 
-- **Hero, relevo do livro de ofertas.** As partículas que saem do Z do logo formam um vale em perspectiva: compras de um lado, vendas do outro, o spread no meio. A forma é o livro público de BTC/USDT da Binance por websocket, uma fatia por segundo, com as antigas indo para o fundo. Ao rolar, o relevo se desfaz e as partículas seguem até o Z do rodapé, como antes.
+- **Hero, livro de ofertas** (o desenho mudou em 2026-12-30: barras com rótulos, ver README)**.** As partículas que saem do Z do logo formam um vale em perspectiva: compras de um lado, vendas do outro, o spread no meio. A forma é o livro público de BTC/USDT da Binance por websocket, uma fatia por segundo, com as antigas indo para o fundo. Ao rolar, o relevo se desfaz e as partículas seguem até o Z do rodapé, como antes.
 - **Dado real ou nada:** antes do primeiro dado, ou sem conexão, a forma é neutra e sem legenda. A legenda com par e fonte só aparece com o livro chegando.
 - **Títulos de seção** sobem de trás de uma máscara; **progresso de leitura** numa linha no header.
 - **Estratégias:** até 980 px, o painel abre dentro da estratégia tocada.

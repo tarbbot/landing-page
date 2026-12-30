@@ -47,6 +47,7 @@ const Spreads: React.FC<{ label: string; source: string; spread: string; locale:
   useEffect(() => {
     let alive = true;
     let timer = 0;
+    let fails = 0;
     const tick = async () => {
       if (document.hidden) {
         timer = window.setTimeout(tick, 5000);
@@ -55,12 +56,15 @@ const Spreads: React.FC<{ label: string; source: string; spread: string; locale:
       try {
         const r = await load();
         if (!alive) return;
+        fails = 0;
         setRows(r);
         setFailed(false);
       } catch {
+        fails++;
         if (alive) setFailed(true);
       }
-      if (alive) timer = window.setTimeout(tick, 5000);
+      // insisting after a refusal makes Binance block the address for longer: wait more each time, up to 5 min
+      if (alive) timer = window.setTimeout(tick, Math.min(300000, 5000 * 2 ** fails));
     };
     tick();
     return () => {

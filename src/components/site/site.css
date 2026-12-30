@@ -116,23 +116,36 @@ html.zs-page body { background: var(--zs-bg); }
 .zs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 @media (max-width: 760px) { .zs-actions { gap: 8px; margin-top: 4px; width: 100%; } }
 
-/* the room the order book's relief takes (Spores.tsx reads this box): beside the text on wide screens, above it on
-   tablets, under the buttons on phones */
-.zs-hero-stage { position: absolute; top: 40px; bottom: 96px; left: 57%; right: -9%; pointer-events: none; }
-.zs-hero-stage span { position: absolute; right: calc(9vw + 32px); bottom: 0; font: 400 11px/1.4 var(--zs-mono); color: var(--zs-mute); opacity: 0; transition: opacity 0.8s ease; }
-.zs-hero-stage b { font-weight: 500; color: var(--zs-ink2); margin-right: 6px; }
-.zs-hero-stage.is-live span { opacity: 1; }
+/* the live order book (HeroBook.tsx): price, chart and key. Beside the text on wide screens, above it on tablets,
+   under the buttons on phones. The particles draw inside .zs-hero-stage */
+.zs-book { position: absolute; top: 40px; bottom: 80px; left: calc(50% + min(11%, 170px)); right: max(32px, calc((100% - 1200px) / 2 - 40px)); display: flex; flex-direction: column; justify-content: center; gap: 14px; pointer-events: none; font-family: var(--zs-mono); }
+.zs-hero-stage { aspect-ratio: 2.1; }
+.zs-book-top, .zs-book-key { opacity: 0; transition: opacity 0.8s ease; font-variant-numeric: tabular-nums; }
+.zs-book.is-live .zs-book-top, .zs-book.is-live .zs-book-key { opacity: 1; }
+.zs-book.is-off .zs-book-top, .zs-book.is-off .zs-book-key { display: none; }
+.zs-book-top { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; }
+.zs-book-top b { font: 500 13px var(--zs-mono); color: var(--zs-ink2); }
+.zs-book-top strong { font: 500 24px/1.2 var(--zs-mono); min-height: 1.2em; color: var(--zs-ink); }
+.zs-book-top span { grid-column: 1 / -1; font-size: 12px; color: var(--zs-ink2); }
+.zs-book-key { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; padding-top: 10px; border-top: 1px solid var(--zs-line2); font-size: 12px; line-height: 1.4; color: var(--zs-ink2); }
+.zs-book-key b { display: block; min-height: 1.4em; font-weight: 500; font-size: 13px; color: var(--zs-ink); }
+.zs-book-key .is-buy, .zs-book-key .is-buy b { color: var(--zs-acc); }
+.zs-book-key .is-gap { text-align: center; }
+.zs-book-key .is-sell { text-align: right; color: var(--zs-ink); }
 @media (max-width: 1023px) {
-  .zs-hero-stage { position: relative; inset: auto; flex: 1; min-height: 0; }
+  .zs-book { position: relative; inset: auto; flex: 1; min-height: 0; width: min(100% - 64px, 620px); margin: 24px auto 0; }
+  .zs-hero-stage { aspect-ratio: auto; flex: 1; min-height: 0; }
   .zs-hero-in { padding-top: 24px; }
-  .zs-hero-stage span { right: 32px; bottom: 4px; }
 }
 @media (max-width: 760px) {
-  .zs-hero-stage { order: 1; flex: 2 1 0; }
+  .zs-book { order: 1; flex: 2 1 0; min-height: auto; width: calc(100% - 40px); margin: 4px auto 0; gap: 4px; }
+  .zs-hero-stage { min-height: 116px; }
   .zs-hero > .zs-mkt { order: 2; }
   .zs-hero-in { flex: 0.6 1 auto; grid-template-rows: 1fr repeat(4, auto); padding-bottom: 8px; }
   .zs-hero-in::after { content: none; }
-  .zs-hero-stage span { display: none; }
+  .zs-book-top { display: none; }
+  .zs-book-key { padding: 5px 0 8px; font-size: 11px; }
+  .zs-book-key b { font-size: 11px; }
 }
 /* low screens, a phone on its side above all: the title, the text and the buttons fit under a shorter header */
 @media (max-height: 520px) and (min-width: 600px) {
@@ -144,8 +157,8 @@ html.zs-page body { background: var(--zs-bg); }
   .zs-hero .zs-hero-in::before { content: none; }
   .zs-hero .zs-actions { width: auto; margin-top: 2px; }
   .zs-hero .zs-actions .zs-btn { flex: none; height: 40px; }
-  .zs-hero .zs-hero-stage { position: absolute; inset: 0 0 72px 58%; }
-  .zs-hero .zs-hero-stage span { display: none; }
+  .zs-hero .zs-book { position: absolute; inset: 8px 24px 68px 60%; width: auto; margin: 0; gap: 4px; }
+  .zs-book-top { display: none; }
   .zs-mkt-in { min-height: 52px; }
 }
 

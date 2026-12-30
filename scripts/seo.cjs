@@ -112,7 +112,7 @@ const landing = (code) => {
   return shell(
     code,
     LANG_PATH,
-    `<div class="zs"><section class="zs-hero"><div class="zs-hero-stage"></div><div class="zs-wrap zs-hero-in"><span class="zs-k zs-hero-k">${esc(c.hero.kicker)}</span><h1>${esc(c.hero.title)}</h1><p class="zs-lead">${esc(c.hero.sub)}</p>` +
+    `<div class="zs"><section class="zs-hero"><div class="zs-book"><div class="zs-hero-stage"></div></div><div class="zs-wrap zs-hero-in"><span class="zs-k zs-hero-k">${esc(c.hero.kicker)}</span><h1>${esc(c.hero.title)}</h1><p class="zs-lead">${esc(c.hero.sub)}</p>` +
       `<div class="zs-actions"><a class="zs-btn primary" href="#strategies">${esc(c.hero.secondary)}</a><a class="zs-btn ghost" href="${PLAYGROUND_PATH[code]}">${esc(c.play.cta)}</a></div></div><div class="zs-mkt"><div class="zs-mkt-in"></div></div></section>` +
       `<div class="zs-stats zs-stats-hold"></div>` +
       sec('strategies', pick('strategies').title, c.strat.sub, pick('strategies').items.map((s) => `<article><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p><ul>${li(s.tags)}</ul></article>`).join('')) +

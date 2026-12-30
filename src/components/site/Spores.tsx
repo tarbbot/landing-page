@@ -6,11 +6,11 @@ import { LEVELS, watchBook, type Slice } from './book';
 
 // The page's particles, one point cloud behind the content, positioned in the vertex shader in screen pixels:
 //   start    spores pour out of the centre of the Z in the header logo, and some keep flowing out of it
-//   hero     most of them build a relief of the live order book: bids rise on one side, asks on the other, the
-//            spread is the valley between them; each second a new slice enters in front and the older ones recede
+//   hero     most of them draw the live order book: a bar per price level, buyers on the left and sellers on the
+//            right, the spread between them; every second a new reading enters and the older ones recede as faint lines
 //   scroll   the relief comes apart and they drift across the page, with parallax, around the cursor
 //   footer   at the end of the page they fly in and fill the Z of the ZNIT.IO wordmark
-const ROWS = 32; // slices kept, about half a minute of the book
+const ROWS = 32; // readings kept, about half a minute of the book
 
 const VERT = /* glsl */ `
 attribute vec4 a_seed;
@@ -33,25 +33,32 @@ vec2 arcTo(vec2 a, vec2 b, float q, float bend) {
 
 const float LV = ${LEVELS}.0;
 const float ROWS = ${ROWS}.0;
-const float LINES = 30.0;
+const float LINES = 12.0;
 
-// a spore's place in the relief: xy on screen, z how far back (0 front, 1 back), w its height
+// a spore's place in the chart: xy on screen, z how far back (0 front, 1 back), w its brightness. In front, the book
+// right now as bars, one per price level, filled from the ground up; behind it, its last half minute as faint lines.
 vec4 relief(vec4 sd) {
-  float line = floor(sd.y * LINES) / (LINES - 1.0);
+  float front = step(sd.y, 0.55);
   float side = sd.x < 0.5 ? -1.0 : 1.0;
   float out01 = abs(sd.x - 0.5) * 2.0;
-  float col = (0.5 + out01 * (LV - 1.0)) / (2.0 * LV) + (side > 0.0 ? 0.5 : 0.0);
+  float lv = min(floor(out01 * LV), LV - 1.0);
+  float bar = (lv + 0.5 + (fract(out01 * LV) - 0.5) * 0.62) / LV;
+  float line = mix((1.0 + floor((sd.y - 0.55) / 0.45 * LINES)) / LINES, 0.0, front);
+  float x = mix(out01, bar, front);
+  float col = (0.5 + mix(out01 * (LV - 1.0), lv, front)) / (2.0 * LV) + (side > 0.0 ? 0.5 : 0.0);
   float row = (u_head - line * (ROWS - 3.0) + 0.5) / ROWS;
-  float h = texture2D(u_book, vec2(col, row)).r;
-  vec3 q = vec3(side * (0.05 + out01 * 0.95), h * 0.62 - 0.3, line * 1.5 - 0.75);
-  float yaw = -0.5 + sin(u_time * 0.13) * 0.07 + u_look.x * 0.16;
-  float pitch = 0.5 + u_look.y * 0.07;
+  float h = max(0.03, texture2D(u_book, vec2(col, row)).r);
+  // more of a bar's spores near its top, so its edge reads
+  float up = mix(1.0, 1.0 - pow(fract(sd.y * 91.7), 1.7), front);
+  vec3 q = vec3(side * (0.045 + x * 0.955), h * up * 0.62 - 0.3, line * 1.1 - 0.3);
+  float yaw = -0.16 + sin(u_time * 0.13) * 0.03 + u_look.x * 0.12;
+  float pitch = 0.3 + u_look.y * 0.05;
   float cy = cos(yaw), syw = sin(yaw), cp = cos(pitch), sp = sin(pitch);
   q = vec3(q.x * cy + q.z * syw, q.y, q.z * cy - q.x * syw);
   q = vec3(q.x, q.y * cp + q.z * sp, q.z * cp - q.y * sp);
   float persp = 1.0 / (1.0 + 0.32 * q.z);
-  float k = min(u_stage.z / 2.5, u_stage.w / 1.55);
-  return vec4(u_stage.xy + vec2(q.x, -q.y) * k * persp, line, h);
+  float k = min(u_stage.z / 2.2, u_stage.w / 1.0);
+  return vec4(u_stage.xy + vec2(q.x, -q.y) * k * persp, line, mix(0.3 * (1.0 - 0.75 * line), 0.55 + 0.45 * up, front));
 }
 
 void main() {
@@ -113,8 +120,7 @@ void main() {
   float edge = mix(1.0, smoothstep(-80.0, 40.0, sy) * smoothstep(u_res.y + 80.0, u_res.y - 40.0, sy), step(0.999, eb) * (1.0 - qf));
   // drifting, they are dust behind the text: dim, and the relief's extra ones rest until the footer calls them
   float rest = 0.36 * mix(1.0, step(0.3, a_seed.w), member);
-  float lit = (0.45 + 0.55 * rl.w) * (1.0 - 0.6 * rl.z);
-  float aS = mix(1.0, mix(rest, lit, qf), smoothstep(0.0, 0.6, eb)) * edge * born * fadeLoop;
+  float aS = mix(1.0, mix(rest, rl.w, qf), smoothstep(0.0, 0.6, eb)) * edge * born * fadeLoop;
   v_a = mix(aS, 0.7, qz) * mix(tw, 1.0, max(qz * 0.6, qf * 0.75));
 }
 `;
@@ -213,6 +219,7 @@ const Spores: React.FC = () => {
     const foot = { ok: false, x: 0, pageY: 0, half: 0 };
     // the box the hero leaves for the relief (.zs-hero-stage), in page coordinates; too small a box, no relief
     const stageEl = document.querySelector<HTMLElement>('.zs-hero-stage');
+    const panel = stageEl?.parentElement; // .zs-book, with the labels
     const stage = { ok: false, x: 0, pageY: 0, w: 0, h: 0 };
     const measure = () => {
       W = window.innerWidth;
@@ -224,9 +231,9 @@ const Spores: React.FC = () => {
       const lr = document.querySelector('.nav-logo')?.getBoundingClientRect();
       if (lr && lr.width) u.u_L.value.set(lr.left + lr.width / 2, Math.max(0, lr.top) + lr.height / 2);
       const sr = stageEl?.getBoundingClientRect();
-      stage.ok = !!sr && sr.width > 200 && sr.height > 96;
+      stage.ok = !!sr && sr.width > 200 && sr.height > 80;
       if (sr) Object.assign(stage, { x: sr.left + sr.width / 2, pageY: sr.top + window.scrollY + sr.height / 2, w: sr.width, h: sr.height });
-      stageEl?.classList.toggle('is-off', !stage.ok);
+      panel?.classList.toggle('is-off', !stage.ok);
       const word = document.querySelector('.zs-foot-word');
       const ch = word?.firstChild;
       foot.ok = !!zm && !!word && !!ch && ch.nodeType === 3;
@@ -267,12 +274,12 @@ const Spores: React.FC = () => {
       if (on) {
         stopFeed = watchBook(
           (s) => put(++rows, s),
-          (live) => stageEl?.classList.toggle('is-live', live)
+          (live) => panel?.classList.toggle('is-live', live)
         );
       } else {
         stopFeed?.();
         stopFeed = null;
-        stageEl?.classList.remove('is-live');
+        panel?.classList.remove('is-live');
       }
     };
 
@@ -310,7 +317,7 @@ const Spores: React.FC = () => {
       const look = u.u_look.value;
       look.x += ((seen ? (mouse.x / W) * 2 - 1 : 0) - look.x) * 0.05;
       look.y += ((seen ? (mouse.y / H) * 2 - 1 : 0) - look.y) * 0.05;
-      // a new slice slides in over the second until the next one
+      // a new reading slides in over about a second
       u.u_head.value += Math.min(rows - u.u_head.value, dt * Math.max(1, rows - u.u_head.value));
       feed(y < H && !document.hidden);
       gl.render(scene, camera);

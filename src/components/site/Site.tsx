@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { PLAYGROUND_PATH } from '../../i18n/locales';
 import { reducedMotion, useReveal } from '../landing/fx';
+import HeroBook from './HeroBook';
 import Spreads from './Spreads';
 import { faqCopy } from './faq';
 import { siteCopy } from './copy';
@@ -163,12 +164,7 @@ const Site: React.FC = () => {
       </React.Suspense>
       {/* ---------- hero ---------- */}
       <section id="top" className="zs-hero">
-        {/* the room the particles build the order book's relief in; the caption shows while the book is live */}
-        <div className="zs-hero-stage" aria-hidden="true">
-          <span>
-            <b>BTC/USDT</b> {c.market.source}
-          </span>
-        </div>
+        <HeroBook locale={language} />
         <div className="zs-wrap zs-hero-in">
           <span className="zs-k zs-hero-k">{c.hero.kicker}</span>
           {/* every few seconds the title splits into cyan and red slices for a moment, as in the earlier landing */}

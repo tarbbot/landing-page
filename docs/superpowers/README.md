@@ -31,6 +31,8 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-23:** livro de ofertas com metades iguais; skeletons onde o dado ainda está chegando.
 - **2026-12-23:** `html.zs-page` passa a ter um único dono, a rota (em `App.tsx`). Antes, a landing e o playground punham e tiravam a classe por conta própria; ao voltar do playground, a limpeza dele rodava por último e apagava a classe, e o rodapé opaco escondia o Z de partículas. Foi a mesma causa do logo roxo corrigido no PR #8.
 - **2026-12-29:** hero com o relevo do livro de ofertas real (BTC/USDT, Binance); sem dado, forma neutra e sem legenda.
+- **2026-12-30:** o relevo virou gráfico de ofertas legível: barras, visão quase de frente, preço, compradores, vendedores e spread. O relevo era bonito, mas ninguém entendia o que via.
+- **2026-12-30:** livro lido com um snapshot e depois só as mudanças pelo websocket. Consultar o snapshot em intervalos fez a Binance bloquear o IP (HTTP 418) nos testes; não voltar a fazer isso.
 - **2026-12-29:** playground com uma URL por idioma e indexável; antes a rota pedia `noindex`.
 - **2026-12-29:** HTML pré-renderizado visível, como primeira pintura; `app.html` separado para as rotas da conta.
 - **2026-12-29:** o link "Testar no playground" fica só em market making, a única das quatro estratégias que o playground roda.
