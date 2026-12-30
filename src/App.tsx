@@ -26,7 +26,14 @@ import { signInWithRedirect, signIn } from 'aws-amplify/auth';
 // The 2D grid background belongs to the app pages; the landing draws its own.
 const PageBackground: React.FC = () => {
   const { pathname } = useLocation();
-  return isLandingPath(pathname) || pathname.startsWith(PLAYGROUND_PATH) ? null : <CyberBackground />;
+  const zsPage = isLandingPath(pathname) || pathname.startsWith(PLAYGROUND_PATH);
+  // html.zs-page (the landing's look: transparent footer for the spores, cyan logo) has one owner, the route.
+  // When the landing and the playground each set it on mount and cleared it on unmount, going from the
+  // playground back to the landing ran the playground's cleanup last and left the class off.
+  React.useLayoutEffect(() => {
+    document.documentElement.classList.toggle('zs-page', zsPage);
+  }, [zsPage]);
+  return zsPage ? null : <CyberBackground />;
 };
 
 // Navigation Component

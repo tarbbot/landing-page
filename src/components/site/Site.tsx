@@ -120,11 +120,6 @@ const Site: React.FC = () => {
     { v: '99.9%', k: c.stats.uptime },
   ];
 
-  useLayoutEffect(() => {
-    document.documentElement.classList.add('zs-page');
-    return () => document.documentElement.classList.remove('zs-page');
-  }, []);
-
   // the opening (hero, live market and numbers) fills the first screen on phones, so the next section starts below
   // it: the header's and the numbers band's heights, which vary with the language, go to CSS
   useLayoutEffect(() => {
