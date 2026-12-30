@@ -102,11 +102,6 @@ const Playground: React.FC = () => {
   const reportRef = useRef<HTMLDivElement>(null);
   const locked = run === 'running' || run === 'paused';
 
-  useEffect(() => {
-    document.documentElement.classList.add('zs-page');
-    return () => document.documentElement.classList.remove('zs-page');
-  }, []);
-
   const resetSim = useCallback(() => {
     bt.current = null;
     marks.current = [];

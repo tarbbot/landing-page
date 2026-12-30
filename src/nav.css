@@ -114,7 +114,15 @@
 .skip-link:focus-visible { outline: 2px solid #b6ff3b; outline-offset: 2px; }
 
 /* mobile controls */
-.nav-flag { padding: 6px; font-size: 22px; line-height: 1; background: none; border: 0; cursor: pointer; }
+.nav-locked { overflow: hidden; }
+.nav-close { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px; }
+.cyber-button.nav-icon-btn { width: 44px; height: 40px; padding: 0; }
+@media (min-width: 768px) { .cyber-button.nav-icon-btn, .nav-flag { display: none; } }
+.nav-logo { flex: none; }
+.nav-tag { white-space: nowrap; }
+/* the tagline gives its room to the section links */
+@media (min-width: 1024px) and (max-width: 1240px) { .nav-tag { display: none; } }
+.nav-flag { min-width: 44px; min-height: 44px; padding: 6px; font-size: 22px; line-height: 1; background: none; border: 0; cursor: pointer; }
 .nav-burger {
   display: grid;
   place-content: center;

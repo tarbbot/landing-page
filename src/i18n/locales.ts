@@ -27,12 +27,14 @@ export const HREFLANG: Record<LangCode, string> = {
 
 export const LANG_CODES = Object.keys(LANG_PATH) as LangCode[];
 
-const norm = (p: string) => (p.endsWith('/') ? p : p + '/');
+/** The playground's own URL in each language: /playground/, /pt-br/playground/ and so on. */
+export const PLAYGROUND_PATH = Object.fromEntries(LANG_CODES.map((c) => [c, `${LANG_PATH[c]}playground/`])) as Record<LangCode, string>;
 
-/** Language whose page this path is (the landing at its own URL), or null for any other route. */
-export const langFromPath = (pathname: string): LangCode | null => {
-  const p = norm(pathname.toLowerCase());
-  return LANG_CODES.find((c) => LANG_PATH[c] === p) || null;
-};
+const norm = (p: string) => (p.endsWith('/') ? p : p + '/').toLowerCase();
+const find = (paths: Record<LangCode, string>, pathname: string) => LANG_CODES.find((c) => paths[c] === norm(pathname)) || null;
 
-export const isLandingPath = (pathname: string): boolean => langFromPath(pathname) !== null;
+export const isLandingPath = (pathname: string): boolean => find(LANG_PATH, pathname) !== null;
+export const isPlaygroundPath = (pathname: string): boolean => find(PLAYGROUND_PATH, pathname) !== null;
+
+/** Language of a public page (landing or playground, each at its own URL), or null for any other route. */
+export const langFromPath = (pathname: string): LangCode | null => find(LANG_PATH, pathname) || find(PLAYGROUND_PATH, pathname);

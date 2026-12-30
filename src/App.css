@@ -40,8 +40,8 @@ h6 {
   font-family: 'Space Grotesk', sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 code {

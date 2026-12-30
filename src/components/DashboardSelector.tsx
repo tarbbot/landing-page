@@ -1,6 +1,5 @@
 import React from 'react';
 import { Activity, BarChart3, LogOut } from 'lucide-react';
-import { signOut } from 'aws-amplify/auth';
 import { toast } from 'sonner';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -28,7 +27,7 @@ const DashboardSelector: React.FC = () => {
   React.useEffect(() => {
     const getUserInfo = async () => {
       try {
-        const { fetchAuthSession } = await import('aws-amplify/auth');
+        const { fetchAuthSession } = await import('../lib/auth');
         const session = await fetchAuthSession();
         const idToken = session.tokens?.idToken;
 
@@ -46,6 +45,7 @@ const DashboardSelector: React.FC = () => {
 
   const handleSignOut = async () => {
     try {
+      const { signOut } = await import('../lib/auth');
       await signOut();
       localStorage.clear();
       toast.success(t('toasts.signedOut'));

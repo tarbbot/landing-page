@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useLocation, useNavigate } from 'react-router-dom';
 import { translations } from './translations';
 import type { LanguageCode } from './types';
-import { langFromPath, LANG_PATH } from './locales';
+import { HREFLANG, isPlaygroundPath, langFromPath, LANG_PATH, PLAYGROUND_PATH } from './locales';
+import { PLAYGROUND_SEO } from './playgroundSeo';
 
 const SITE = (process.env.REACT_APP_SITE_URL || 'https://znit.io').replace(/\/$/, '');
 
@@ -72,18 +73,21 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   // The URL decides the language on landing pages; any other route uses the visitor's preference.
   const pathLang = langFromPath(location.pathname) as LanguageCode | null;
   const language: LanguageCode = pathLang || preferred;
+  const onPlayground = isPlaygroundPath(location.pathname);
+  // the same page in each language
+  const paths = onPlayground ? PLAYGROUND_PATH : LANG_PATH;
 
-  // Plain "/" is the English page. Visitors whose saved or browser language is another one are sent
+  // Plain "/" and "/playground/" are the English pages. Visitors whose saved or browser language is another one are sent
   // to that language's URL; crawlers (English by default) stay on the page they requested.
   useEffect(() => {
-    if (location.pathname === '/' && preferred !== 'en-US') {
-      navigate(LANG_PATH[preferred] + location.hash, { replace: true });
+    if (pathLang === 'en-US' && preferred !== 'en-US') {
+      navigate(paths[preferred] + location.hash, { replace: true });
     }
     // eslint-disable-next-line
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = language.split('-')[0];
+    document.documentElement.lang = HREFLANG[language];
   }, [language]);
 
   // Head tags follow the language and route when the page changes without a reload.
@@ -98,16 +102,17 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     };
     const meta = (name: string) => () => Object.assign(document.createElement('meta'), { name });
     if (pathLang) {
-      const seo = translations[language]?.seo || translations['en-US'].seo;
+      const seo = onPlayground ? PLAYGROUND_SEO[language] : translations[language].seo;
       document.title = seo.title;
       set('meta[name="description"]', meta('description'), 'content', seo.description);
-      set('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', SITE + LANG_PATH[language]);
-      document.head.querySelector('meta[name="robots"]')?.remove();
+      set('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', SITE + paths[language]);
+      // only the account area's noindex goes: the prerendered pages carry their own robots tag
+      document.head.querySelector('meta[name="robots"][content*="noindex"]')?.remove();
     } else {
       // account area: keep it out of search results
       set('meta[name="robots"]', meta('robots'), 'content', 'noindex, nofollow');
     }
-  }, [language, pathLang]);
+  }, [language, pathLang, onPlayground, paths]);
 
   const t = (path: string): any => {
     const keys = path.split('.');
@@ -132,7 +137,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     if (!translations[newLanguage]) return;
     localStorage.setItem('preferred-language', newLanguage);
     setPreferred(newLanguage);
-    if (pathLang) navigate(LANG_PATH[newLanguage] + location.hash);
+    if (pathLang) navigate(paths[newLanguage] + location.hash);
   };
 
   const getAvailableLanguages = (): LanguageInfo[] => {

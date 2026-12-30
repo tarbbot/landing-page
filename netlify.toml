@@ -3,23 +3,18 @@
   publish = "build/"
 
           
-# Only real client-side routes fall back to the app. The language pages are prerendered files
-# (build/<lang>/index.html) and need no rule. Every other path gets a real 404 (public/404.html), so old
+# Only real client-side routes fall back to the app, through its bare shell (app.html: no page text, noindex). The
+# landing and playground pages are prerendered files (build/<lang>/index.html, build/<lang>/playground/index.html)
+# and need no rule. Every other path gets a real 404 (public/404.html), so old
 # URLs from earlier versions of the site, such as /rankings, stop looking alive to search engines.
 [[redirects]]
   from = "/dashboard-selector"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 [[redirects]]
   from = "/dashboard-selector/*"
-  to = "/index.html"
-  status = 200
-
-# The backtest playground, a client-side route
-[[redirects]]
-  from = "/playground"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 # Bitfinex's public REST API sends no CORS headers; the playground reads its candles through our domain
@@ -32,12 +27,12 @@
 # OAuth return from Cognito, handled by the app
 [[redirects]]
   from = "/callback"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 [[redirects]]
   from = "/callback/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 # The account area is not for search results
@@ -45,3 +40,33 @@
   for = "/dashboard-selector*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/callback*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# File names under /static carry a content hash; the fonts never change under the same name
+[[headers]]
+  for = "/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/exchanges/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
