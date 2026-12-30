@@ -10,6 +10,8 @@ import { LEVELS, watchBook, type Slice } from './book';
 //            right, the spread between them; every second a new reading enters and the older ones recede as faint lines
 //   scroll   the relief comes apart and they drift across the page, with parallax, around the cursor
 //   footer   at the end of the page they fly in and fill the Z of the ZNIT.IO wordmark
+// The scroll says where they should be; they get there at their own pace (chase, below), so a fast scroll, or a jump
+// to the end of the page, still shows the whole flight. The page's scroll itself is never slowed down.
 const ROWS = 32; // readings kept, about half a minute of the book
 
 const VERT = /* glsl */ `
@@ -137,6 +139,24 @@ void main() {
 `;
 
 const BG = 0x08090b;
+
+// A value that follows its target with inertia: it eases in and out, and never moves faster than `max` a second.
+const chase = (smooth: number) => {
+  let v = 0;
+  return (x: number, target: number, max: number, dt: number) => {
+    if (dt <= 0) return x;
+    const w = 2 / smooth;
+    const e = 1 / (1 + w * dt + 0.48 * (w * dt) ** 2 + 0.235 * (w * dt) ** 3);
+    const d = Math.max(-max * smooth, Math.min(max * smooth, x - target));
+    const k = (v + w * d) * dt;
+    v = (v - w * k) * e;
+    const next = x - d + (d + k) * e;
+    if (target > x !== next > target) return next;
+    v = 0; // it would run past the target: stop on it
+    return target;
+  };
+};
+const DRIFT_MAX = 3500; // px of scroll a second the dust follows; faster than that it would only flicker
 
 const Spores: React.FC = () => {
   const host = useRef<HTMLDivElement>(null);
@@ -289,7 +309,13 @@ const Spores: React.FC = () => {
     const mouse = { x: -1e5, y: -1e5, tx: -1e5, ty: -1e5 };
     const t0 = performance.now();
     let last = t0;
-    let fz = 0; // the Z's fill as shown: it chases the scroll at a capped pace, so a fast scroll still shows the flight
+    let fz = 0; // the Z's fill, as shown
+    let form = -1; // the chart's, as shown; -1 until the first frame, which takes it as it is
+    const chaseZ = chase(0.14);
+    const chaseForm = chase(0.14);
+    let lastY = window.scrollY;
+    let drift = lastY; // the scroll the dust has followed
+    let driftV = 0;
     const frame = (now: number) => {
       raf = 0;
       const dt = Math.min(0.1, (now - last) / 1000);
@@ -297,22 +323,29 @@ const Spores: React.FC = () => {
       const y = window.scrollY;
       // with reduced motion, one still frame with every spore already out
       u.u_time.value = calm ? 30 : (now - t0) / 1000;
-      u.u_scroll.value = y;
+      // the dust takes the scroll's speed, up to a limit, and coasts to a stop
+      if (dt > 0) driftV += (Math.max(-DRIFT_MAX, Math.min(DRIFT_MAX, (y - lastY) / dt)) - driftV) * (1 - Math.exp(-dt / 0.12));
+      lastY = y;
+      drift = calm ? y : drift + driftV * dt;
+      u.u_scroll.value = drift;
       const maxY = Math.max(1, document.documentElement.scrollHeight - H);
       const span = Math.min(H * 0.8, maxY);
       const target = foot.ok ? Math.min(1, Math.max(0, (y - (maxY - span)) / span)) : 0;
-      // about 1.5 s to fill from empty, about 0.8 s to let go
-      const step = target > fz ? 0.65 * dt : 1.25 * dt;
-      fz = calm ? target : fz + Math.max(-step, Math.min(step, target - fz));
+      // at the fastest, about 1.5 s to fill and 1 s to let go
+      fz = calm ? target : chaseZ(fz, target, target > fz ? 0.65 : 1, dt);
       u.u_f.value = fz;
-      u.u_Zc.value.set(foot.x, foot.pageY - y);
+      // a fast scroll takes the Z far off screen while its spores still hold it: they leave from just past the edge
+      u.u_Zc.value.set(foot.x, Math.min(foot.pageY - y, H + foot.half * 1.2));
       u.u_zs.value = foot.half;
       mouse.x += (mouse.tx - mouse.x) * 0.15;
       mouse.y += (mouse.ty - mouse.y) * 0.15;
       u.u_mouse.value.set(mouse.x, mouse.y);
       // the relief: whole at the top of the page, gone by the time the hero has scrolled away
-      u.u_form.value = stage.ok ? Math.min(1, Math.max(0, 1 - (y - H * 0.06) / (H * 0.62))) : 0;
-      u.u_stage.value.set(stage.x, stage.pageY - y, stage.w, stage.ok ? stage.h : 0);
+      const whole = stage.ok ? Math.min(1, Math.max(0, 1 - (y - H * 0.06) / (H * 0.62))) : 0;
+      form = calm || form < 0 ? whole : chaseForm(form, whole, 0.85, dt);
+      u.u_form.value = form;
+      // same as the Z: never further than just above the screen
+      u.u_stage.value.set(stage.x, Math.max(stage.pageY - y, -stage.h * 0.6), stage.w, stage.ok ? stage.h : 0);
       const seen = mouse.x > -1e4;
       const look = u.u_look.value;
       look.x += ((seen ? (mouse.x / W) * 2 - 1 : 0) - look.x) * 0.05;
