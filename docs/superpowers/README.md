@@ -41,7 +41,8 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-29:** login no celular volta a aceitar toque; antes, tocar num campo fechava a janela.
 - **2026-12-29:** Three.js e Amplify fora do bundle principal; fontes no nosso domínio.
 - **2026-12-31:** acesso ao dashboard com usuário e senha definidos por nós, sem Cognito por enquanto. A senha é conferida em `netlify/functions/login.mjs`; o dashboard só é servido com o cookie assinado (`gate.js`, no repositório `tbot-dashboard`). Uma checagem só no navegador não protegeria nada, porque o código e os arquivos continuariam públicos.
-- **2026-12-31:** botões do Google e da Apple e a página `/dashboard-selector` removidos: nenhum funcionava em produção.
+- **2026-12-31:** página `/dashboard-selector` removida: abria `localhost` em produção.
+- **2026-12-31:** botões do Google e da Apple ficam no login, ligados ao Cognito, porque há planos para ele. Tinham saído por engano na entrega anterior. A Apple antes era simulada; agora usa o mesmo caminho do Google. Entrar pelo Cognito ainda não abre o dashboard.
 
 ### Acesso ao dashboard
 
@@ -54,6 +55,7 @@ A sessão dura 8 horas. Tirar uma pessoa da lista impede novos logins, mas a ses
 
 ## Pendências abertas
 
+- Cognito: cadastrar Google e Apple como provedores, trocar o retorno de `localhost` para `https://znit.io/callback` (no Cognito e nas variáveis do build) e decidir como essa entrada abre o dashboard.
 - **Segurança, prioridade:** `public/index.html` carrega `rrweb@latest` do unpkg e um gravador de um CloudFront de terceiros em todas as páginas, inclusive onde se digita senha. Sem versão fixa e sem `integrity`, quem controlar esses endereços roda código no site. O comentário no HTML pede para não remover; o time precisa decidir.
 
 - Páginas por estratégia e por exchange, para buscas além de "znit".

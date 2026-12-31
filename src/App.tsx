@@ -8,6 +8,7 @@ import { Users, Zap, Activity, LogOut } from "lucide-react";
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
+import SocialLogin from './components/SocialLogin';
 import Site, { SECTIONS } from './components/site/Site';
 import { siteCopy } from './components/site/copy';
 import { isLandingPath, isPlaygroundPath, LANG_CODES, LANG_PATH, PLAYGROUND_PATH } from './i18n/locales';
@@ -372,7 +373,7 @@ const Navigation: React.FC = () => {
                           )}
                         </button>
                       </form>
-
+                      <SocialLogin disabled={isLoggingIn} />
                     </div>
                   )}
                 </div>
@@ -505,7 +506,7 @@ const Navigation: React.FC = () => {
                 )}
               </button>
             </form>
-
+            <SocialLogin disabled={isLoggingIn} />
           </div>
         </div>
       )}
@@ -642,6 +643,15 @@ const ScrollToTop: React.FC = () => {
 
 // Main App Component with Language Provider
 function AppContent() {
+  // back from Cognito: loading the module finishes the sign-in, then the visitor goes home
+  React.useEffect(() => {
+    if (window.location.pathname.replace(/\/$/, '') !== '/callback') return;
+    import('./lib/auth')
+      .then(({ fetchAuthSession }) => fetchAuthSession())
+      .catch((error) => console.error('Cognito callback error:', error))
+      .finally(() => window.location.replace('/')); // a fresh load, so the visitor's language applies
+  }, []);
+
   return (
       <div className="App">
         <PageBackground />
