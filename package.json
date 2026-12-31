@@ -65,7 +65,9 @@
     "start": "craco start",
     "build": "craco build && node scripts/seo.cjs",
     "test": "craco test",
-    "test:seo": "node --test scripts/seo.test.cjs"
+    "test:seo": "node --test scripts/seo.test.cjs",
+    "test:login": "node --test scripts/login.test.mjs",
+    "access:user": "node scripts/access-user.mjs"
   },
   "browserslist": {
     "production": [
