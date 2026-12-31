@@ -10,8 +10,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Login",
-      "email": "Email",
-      "emailPlaceholder": "your@email.com",
+      "user": "Username",
       "password": "Password",
       "passwordPlaceholder": "••••••••",
       "signIn": "Sign In",
@@ -24,7 +23,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login not found",
         "accessDenied": "Access not allowed",
-        "invalid": "Incorrect email or password",
+        "invalid": "Incorrect username or password",
+        "unavailable": "Login is unavailable right now. Try again in a moment.",
+        "tooMany": "Too many attempts. Wait a minute and try again.",
         "notConfirmed": "User not confirmed. Please check your email."
       },
       "success": "Login successful!"
@@ -329,8 +330,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Login",
-      "email": "Email",
-      "emailPlaceholder": "your@email.com",
+      "user": "Username",
       "password": "Password",
       "passwordPlaceholder": "••••••••",
       "signIn": "Sign In",
@@ -343,7 +343,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login not found",
         "accessDenied": "Access not allowed",
-        "invalid": "Incorrect email or password",
+        "invalid": "Incorrect username or password",
+        "unavailable": "Login is unavailable right now. Try again in a moment.",
+        "tooMany": "Too many attempts. Wait a minute and try again.",
         "notConfirmed": "User not confirmed. Please check your email."
       },
       "success": "Login successful!"
@@ -648,8 +650,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Login",
-      "email": "Email",
-      "emailPlaceholder": "seu@email.com",
+      "user": "Usuário",
       "password": "Senha",
       "passwordPlaceholder": "••••••••",
       "signIn": "Entrar",
@@ -662,7 +663,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login não existente",
         "accessDenied": "Acesso não permitido",
-        "invalid": "E-mail ou senha incorretos",
+        "invalid": "Usuário ou senha incorretos",
+        "unavailable": "O login está indisponível agora. Tente de novo em instantes.",
+        "tooMany": "Muitas tentativas. Espere um minuto e tente de novo.",
         "notConfirmed": "Usuário não confirmado. Verifique seu e-mail."
       },
       "success": "Login realizado com sucesso!"
@@ -968,8 +971,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Iniciar sesión",
-      "email": "Email",
-      "emailPlaceholder": "tu@email.com",
+      "user": "Usuario",
       "password": "Contraseña",
       "passwordPlaceholder": "••••••••",
       "signIn": "Entrar",
@@ -982,7 +984,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login no encontrado",
         "accessDenied": "Acceso no permitido",
-        "invalid": "Correo o contraseña incorrectos",
+        "invalid": "Usuario o contraseña incorrectos",
+        "unavailable": "El inicio de sesión no está disponible ahora. Inténtalo de nuevo en un momento.",
+        "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
         "notConfirmed": "Usuario no confirmado. Revisa tu correo."
       },
       "success": "¡Inicio de sesión correcto!"
@@ -1287,8 +1291,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Connexion",
-      "email": "Email",
-      "emailPlaceholder": "votre@email.com",
+      "user": "Identifiant",
       "password": "Mot de passe",
       "passwordPlaceholder": "••••••••",
       "signIn": "Se connecter",
@@ -1301,7 +1304,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login non trouvé",
         "accessDenied": "Accès non autorisé",
-        "invalid": "E-mail ou mot de passe incorrect",
+        "invalid": "Identifiant ou mot de passe incorrect",
+        "unavailable": "La connexion est indisponible pour le moment. Réessayez dans un instant.",
+        "tooMany": "Trop de tentatives. Attendez une minute et réessayez.",
         "notConfirmed": "Utilisateur non confirmé. Vérifiez votre e-mail."
       },
       "success": "Connexion réussie !"
@@ -1606,8 +1611,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "Anmelden",
-      "email": "Email",
-      "emailPlaceholder": "deine@email.com",
+      "user": "Benutzername",
       "password": "Passwort",
       "passwordPlaceholder": "••••••••",
       "signIn": "Einloggen",
@@ -1620,7 +1624,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "Login nicht gefunden",
         "accessDenied": "Zugriff nicht erlaubt",
-        "invalid": "E-Mail oder Passwort falsch",
+        "invalid": "Benutzername oder Passwort falsch",
+        "unavailable": "Die Anmeldung ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
+        "tooMany": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
         "notConfirmed": "Benutzer nicht bestätigt. Bitte prüfen Sie Ihre E-Mails."
       },
       "success": "Anmeldung erfolgreich!"
@@ -1925,8 +1931,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "登录",
-      "email": "邮箱",
-      "emailPlaceholder": "your@email.com",
+      "user": "用户名",
       "password": "密码",
       "passwordPlaceholder": "••••••••",
       "signIn": "登录",
@@ -1939,7 +1944,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "登录不存在",
         "accessDenied": "访问被拒绝",
-        "invalid": "邮箱或密码不正确",
+        "invalid": "用户名或密码不正确",
+        "unavailable": "登录暂时不可用，请稍后再试。",
+        "tooMany": "尝试次数过多，请一分钟后再试。",
         "notConfirmed": "用户未确认，请检查您的邮箱。"
       },
       "success": "登录成功！"
@@ -2244,8 +2251,7 @@ export const translations: Translations = {
     },
     "login": {
       "title": "ログイン",
-      "email": "メール",
-      "emailPlaceholder": "your@email.com",
+      "user": "ユーザー名",
       "password": "パスワード",
       "passwordPlaceholder": "••••••••",
       "signIn": "サインイン",
@@ -2258,7 +2264,9 @@ export const translations: Translations = {
       "errors": {
         "loginNotFound": "ログインが見つかりません",
         "accessDenied": "アクセスが許可されていません",
-        "invalid": "メールアドレスまたはパスワードが正しくありません",
+        "invalid": "ユーザー名またはパスワードが正しくありません",
+        "unavailable": "現在ログインできません。しばらくしてからもう一度お試しください。",
+        "tooMany": "試行回数が多すぎます。1分後にもう一度お試しください。",
         "notConfirmed": "ユーザーが未確認です。メールをご確認ください。"
       },
       "success": "ログインしました！"

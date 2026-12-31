@@ -7,15 +7,11 @@
 # landing and playground pages are prerendered files (build/<lang>/index.html, build/<lang>/playground/index.html)
 # and need no rule. Every other path gets a real 404 (public/404.html), so old
 # URLs from earlier versions of the site, such as /rankings, stop looking alive to search engines.
+# the old page between login and dashboard: login goes straight to the dashboard now
 [[redirects]]
   from = "/dashboard-selector"
-  to = "/app.html"
-  status = 200
-
-[[redirects]]
-  from = "/dashboard-selector/*"
-  to = "/app.html"
-  status = 200
+  to = "https://dashboard.znit.io/"
+  status = 302
 
 # Bitfinex's public REST API sends no CORS headers; the playground reads its candles through our domain
 [[redirects]]
@@ -34,12 +30,6 @@
   from = "/callback/*"
   to = "/app.html"
   status = 200
-
-# The account area is not for search results
-[[headers]]
-  for = "/dashboard-selector*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/callback*"

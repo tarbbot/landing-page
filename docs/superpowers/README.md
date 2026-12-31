@@ -40,11 +40,21 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-29:** simulador antigo removido de `Site.tsx`; o playground o substituiu.
 - **2026-12-29:** login no celular volta a aceitar toque; antes, tocar num campo fechava a janela.
 - **2026-12-29:** Three.js e Amplify fora do bundle principal; fontes no nosso domínio.
+- **2026-12-31:** acesso ao dashboard com usuário e senha definidos por nós, sem Cognito por enquanto. A senha é conferida em `netlify/functions/login.mjs`; o dashboard só é servido com o cookie assinado (`gate.js`, no repositório `tbot-dashboard`). Uma checagem só no navegador não protegeria nada, porque o código e os arquivos continuariam públicos.
+- **2026-12-31:** botões do Google e da Apple e a página `/dashboard-selector` removidos: nenhum funcionava em produção.
+
+### Acesso ao dashboard
+
+1. `npm run access:user -- <usuario>` pede a senha e devolve `usuario:salt:hash`. Para várias pessoas, separe as entradas por espaço.
+2. Netlify, site da landing: `DASHBOARD_USERS` com as entradas e `SESSION_SECRET` (`openssl rand -hex 32`).
+3. Netlify, site do dashboard: `SESSION_SECRET` com o mesmo valor.
+4. Variável nova ou alterada só vale depois de um novo deploy. Sem elas, ninguém entra.
+
+A sessão dura 8 horas. Tirar uma pessoa da lista impede novos logins, mas a sessão aberta segue até vencer; trocar `SESSION_SECRET` nos dois sites encerra todas.
 
 ## Pendências abertas
 
 - **Segurança, prioridade:** `public/index.html` carrega `rrweb@latest` do unpkg e um gravador de um CloudFront de terceiros em todas as páginas, inclusive onde se digita senha. Sem versão fixa e sem `integrity`, quem controlar esses endereços roda código no site. O comentário no HTML pede para não remover; o time precisa decidir.
-- O botão "Continuar com Apple" sempre responde "acesso negado": o provedor não existe. Remover ou implementar.
 
 - Páginas por estratégia e por exchange, para buscas além de "znit".
 - Estratégias de arbitragem e mais exchanges no playground.
