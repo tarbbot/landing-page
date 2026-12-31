@@ -9,6 +9,7 @@ import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import LanguageSelector from './components/LanguageSelector';
 import Footer from './components/Footer';
 import SocialLogin from './components/SocialLogin';
+import FirstPassword from './components/FirstPassword';
 import Site, { SECTIONS } from './components/site/Site';
 import { siteCopy } from './components/site/copy';
 import { isLandingPath, isPlaygroundPath, LANG_CODES, LANG_PATH, PLAYGROUND_PATH } from './i18n/locales';
@@ -51,6 +52,7 @@ const Navigation: React.FC = () => {
   const [loginDropdownOpen, setLoginDropdownOpen] = React.useState(false);
   const [loginForm, setLoginForm] = React.useState({ user: '', password: '' });
   const [isLoggingIn, setIsLoggingIn] = React.useState(false);
+  const [firstLogin, setFirstLogin] = React.useState(false); // the password was right, but it is the initial one
   const [userName, setUserName] = React.useState('');
   const isAuthenticated = !!userName;
   const [userDropdownOpen, setUserDropdownOpen] = React.useState(false);
@@ -164,6 +166,20 @@ const Navigation: React.FC = () => {
     window.location.href = `${DASHBOARD_URL}/logout`;
   };
 
+  const loginTitle = firstLogin ? 'login.first.title' : 'login.title';
+  const firstPassword = (id: string) => (
+    <FirstPassword
+      id={id}
+      user={loginForm.user}
+      password={loginForm.password}
+      onDone={() => { window.location.href = DASHBOARD_URL; }}
+      onExpired={() => {
+        setFirstLogin(false);
+        setLoginForm({ user: loginForm.user, password: '' });
+      }}
+    />
+  );
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
@@ -176,6 +192,11 @@ const Navigation: React.FC = () => {
       });
       if (res.ok) {
         window.location.href = DASHBOARD_URL;
+        return;
+      }
+      if (res.status === 403) {
+        setFirstLogin(true);
+        setIsLoggingIn(false);
         return;
       }
       if (res.status === 401) error = 'invalid';
@@ -303,9 +324,9 @@ const Navigation: React.FC = () => {
 
                   {/* Login Dropdown */}
                   {loginDropdownOpen && (
-                    <div className="nav-pop login-dropdown absolute right-0 mt-3 w-80 p-6 z-50" role="dialog" aria-label={t('login.title')}>
+                    <div className="nav-pop login-dropdown absolute right-0 mt-3 w-80 p-6 z-50" role="dialog" aria-label={t(loginTitle)}>
                       <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-xl font-bold gradient-text">{t('login.title')}</h3>
+                        <h3 className="text-xl font-bold gradient-text">{t(loginTitle)}</h3>
                         <button
                           onClick={() => setLoginDropdownOpen(false)}
                           className="text-gray-400 hover:text-white transition-colors"
@@ -317,63 +338,67 @@ const Navigation: React.FC = () => {
                         </button>
                       </div>
 
-                      <form onSubmit={handleLogin} className="space-y-4">
-                        <div>
-                          <Label htmlFor="user" className="text-gray-300 text-sm mb-2 block">
-                            {t('login.user')}
-                          </Label>
-                          <Input
-                            id="user"
-                            name="username"
-                            autoComplete="username"
-                            autoCapitalize="none"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            autoFocus
-                            type="text"
-                            value={loginForm.user}
-                            onChange={(e) => setLoginForm({...loginForm, user: e.target.value})}
-                            required
-                            className="cyber-input w-full"
-                          />
-                        </div>
+                      {firstLogin ? firstPassword('first') : (
+                        <>
+                          <form onSubmit={handleLogin} className="space-y-4">
+                            <div>
+                              <Label htmlFor="user" className="text-gray-300 text-sm mb-2 block">
+                                {t('login.user')}
+                              </Label>
+                              <Input
+                                id="user"
+                                name="username"
+                                autoComplete="username"
+                                autoCapitalize="none"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                autoFocus
+                                type="text"
+                                value={loginForm.user}
+                                onChange={(e) => setLoginForm({...loginForm, user: e.target.value})}
+                                required
+                                className="cyber-input w-full"
+                              />
+                            </div>
 
-                        <div>
-                          <Label htmlFor="password" className="text-gray-300 text-sm mb-2 block">
-                            {t('login.password')}
-                          </Label>
-                          <Input
-                            id="password"
-                            name="password"
-                            autoComplete="current-password"
-                            type="password"
-                            placeholder={t('login.passwordPlaceholder')}
-                            value={loginForm.password}
-                            onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
-                            required
-                            className="cyber-input w-full"
-                          />
-                        </div>
+                            <div>
+                              <Label htmlFor="password" className="text-gray-300 text-sm mb-2 block">
+                                {t('login.password')}
+                              </Label>
+                              <Input
+                                id="password"
+                                name="password"
+                                autoComplete="current-password"
+                                type="password"
+                                placeholder={t('login.passwordPlaceholder')}
+                                value={loginForm.password}
+                                onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
+                                required
+                                className="cyber-input w-full"
+                              />
+                            </div>
 
-                        <button
-                          type="submit"
-                          disabled={isLoggingIn}
-                          className="cyber-button w-full justify-center"
-                        >
-                          {isLoggingIn ? (
-                            <>
-                              <div className="spinner mr-2"></div>
-                              {t('login.signingIn')}
-                            </>
-                          ) : (
-                            <>
-                              <Zap className="h-4 w-4 mr-2" />
-                              {t('login.signIn')}
-                            </>
-                          )}
-                        </button>
-                      </form>
-                      <SocialLogin disabled={isLoggingIn} />
+                            <button
+                              type="submit"
+                              disabled={isLoggingIn}
+                              className="cyber-button w-full justify-center"
+                            >
+                              {isLoggingIn ? (
+                                <>
+                                  <div className="spinner mr-2"></div>
+                                  {t('login.signingIn')}
+                                </>
+                              ) : (
+                                <>
+                                  <Zap className="h-4 w-4 mr-2" />
+                                  {t('login.signIn')}
+                                </>
+                              )}
+                            </button>
+                          </form>
+                          <SocialLogin disabled={isLoggingIn} />
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -434,11 +459,11 @@ const Navigation: React.FC = () => {
             className="nav-pop relative w-full max-w-md p-6"
             role="dialog"
             aria-modal="true"
-            aria-label={t('login.title')}
+            aria-label={t(loginTitle)}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-bold gradient-text">{t('login.title')}</h3>
+              <h3 className="text-xl font-bold gradient-text">{t(loginTitle)}</h3>
               <button
                 onClick={() => setLoginDropdownOpen(false)}
                 className="text-gray-400 hover:text-white transition-colors"
@@ -450,63 +475,67 @@ const Navigation: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <Label htmlFor="mobile-user" className="text-gray-300 text-sm mb-2 block">
-                  {t('login.user')}
-                </Label>
-                <Input
-                  id="mobile-user"
-                  name="username"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  autoFocus
-                  type="text"
-                  value={loginForm.user}
-                  onChange={(e) => setLoginForm({...loginForm, user: e.target.value})}
-                  required
-                  className="cyber-input w-full"
-                />
-              </div>
+            {firstLogin ? firstPassword('mobile-first') : (
+              <>
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <Label htmlFor="mobile-user" className="text-gray-300 text-sm mb-2 block">
+                      {t('login.user')}
+                    </Label>
+                    <Input
+                      id="mobile-user"
+                      name="username"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      autoFocus
+                      type="text"
+                      value={loginForm.user}
+                      onChange={(e) => setLoginForm({...loginForm, user: e.target.value})}
+                      required
+                      className="cyber-input w-full"
+                    />
+                  </div>
 
-              <div>
-                <Label htmlFor="mobile-password" className="text-gray-300 text-sm mb-2 block">
-                  {t('login.password')}
-                </Label>
-                <Input
-                  id="mobile-password"
-                  name="password"
-                  autoComplete="current-password"
-                  type="password"
-                  placeholder={t('login.passwordPlaceholder')}
-                  value={loginForm.password}
-                  onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
-                  required
-                  className="cyber-input w-full"
-                />
-              </div>
+                  <div>
+                    <Label htmlFor="mobile-password" className="text-gray-300 text-sm mb-2 block">
+                      {t('login.password')}
+                    </Label>
+                    <Input
+                      id="mobile-password"
+                      name="password"
+                      autoComplete="current-password"
+                      type="password"
+                      placeholder={t('login.passwordPlaceholder')}
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({...loginForm, password: e.target.value})}
+                      required
+                      className="cyber-input w-full"
+                    />
+                  </div>
 
-              <button
-                type="submit"
-                disabled={isLoggingIn}
-                className="cyber-button w-full justify-center"
-              >
-                {isLoggingIn ? (
-                  <>
-                    <div className="spinner mr-2"></div>
-                    {t('login.signingIn')}
-                  </>
-                ) : (
-                  <>
-                    <Zap className="h-4 w-4 mr-2" />
-                    {t('login.signIn')}
-                  </>
-                )}
-              </button>
-            </form>
-            <SocialLogin disabled={isLoggingIn} />
+                  <button
+                    type="submit"
+                    disabled={isLoggingIn}
+                    className="cyber-button w-full justify-center"
+                  >
+                    {isLoggingIn ? (
+                      <>
+                        <div className="spinner mr-2"></div>
+                        {t('login.signingIn')}
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="h-4 w-4 mr-2" />
+                        {t('login.signIn')}
+                      </>
+                    )}
+                  </button>
+                </form>
+                <SocialLogin disabled={isLoggingIn} />
+              </>
+            )}
           </div>
         </div>
       )}

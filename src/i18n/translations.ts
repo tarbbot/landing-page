@@ -20,12 +20,22 @@ export const translations: Translations = {
       "continueWithApple": "Continue with Apple",
       "noAccount": "Don't have an account?",
       "createAccount": "Create account",
+      "first": {
+        "title": "Choose your password",
+        "text": "First sign-in: the password you received only works once. Choose one that only you know, with 12 characters or more.",
+        "new": "New password",
+        "repeat": "Repeat the new password",
+        "save": "Save and sign in",
+        "saving": "Saving..."
+      },
       "errors": {
         "loginNotFound": "Login not found",
         "accessDenied": "Access not allowed",
         "invalid": "Incorrect username or password",
         "unavailable": "Login is unavailable right now. Try again in a moment.",
         "tooMany": "Too many attempts. Wait a minute and try again.",
+        "mismatch": "The two passwords are different.",
+        "weak": "Use 12 characters or more, different from the password you received.",
         "notConfirmed": "User not confirmed. Please check your email."
       },
       "success": "Login successful!"
@@ -340,12 +350,22 @@ export const translations: Translations = {
       "continueWithApple": "Continue with Apple",
       "noAccount": "Don't have an account?",
       "createAccount": "Create account",
+      "first": {
+        "title": "Choose your password",
+        "text": "First sign-in: the password you received only works once. Choose one that only you know, with 12 characters or more.",
+        "new": "New password",
+        "repeat": "Repeat the new password",
+        "save": "Save and sign in",
+        "saving": "Saving..."
+      },
       "errors": {
         "loginNotFound": "Login not found",
         "accessDenied": "Access not allowed",
         "invalid": "Incorrect username or password",
         "unavailable": "Login is unavailable right now. Try again in a moment.",
         "tooMany": "Too many attempts. Wait a minute and try again.",
+        "mismatch": "The two passwords are different.",
+        "weak": "Use 12 characters or more, different from the password you received.",
         "notConfirmed": "User not confirmed. Please check your email."
       },
       "success": "Login successful!"
@@ -660,12 +680,22 @@ export const translations: Translations = {
       "continueWithApple": "Continue com Apple",
       "noAccount": "Não tem uma conta?",
       "createAccount": "Criar conta",
+      "first": {
+        "title": "Defina sua senha",
+        "text": "Primeiro acesso: a senha que você recebeu só serve uma vez. Escolha uma que só você saiba, com 12 caracteres ou mais.",
+        "new": "Nova senha",
+        "repeat": "Repita a nova senha",
+        "save": "Salvar e entrar",
+        "saving": "Salvando..."
+      },
       "errors": {
         "loginNotFound": "Login não existente",
         "accessDenied": "Acesso não permitido",
         "invalid": "Usuário ou senha incorretos",
         "unavailable": "O login está indisponível agora. Tente de novo em instantes.",
         "tooMany": "Muitas tentativas. Espere um minuto e tente de novo.",
+        "mismatch": "As duas senhas estão diferentes.",
+        "weak": "Use 12 caracteres ou mais, diferente da senha que você recebeu.",
         "notConfirmed": "Usuário não confirmado. Verifique seu e-mail."
       },
       "success": "Login realizado com sucesso!"
@@ -981,12 +1011,22 @@ export const translations: Translations = {
       "continueWithApple": "Continuar con Apple",
       "noAccount": "¿No tienes una cuenta?",
       "createAccount": "Crear cuenta",
+      "first": {
+        "title": "Define tu contraseña",
+        "text": "Primer acceso: la contraseña que recibiste solo sirve una vez. Elige una que solo tú conozcas, con 12 caracteres o más.",
+        "new": "Nueva contraseña",
+        "repeat": "Repite la nueva contraseña",
+        "save": "Guardar y entrar",
+        "saving": "Guardando..."
+      },
       "errors": {
         "loginNotFound": "Login no encontrado",
         "accessDenied": "Acceso no permitido",
         "invalid": "Usuario o contraseña incorrectos",
         "unavailable": "El inicio de sesión no está disponible ahora. Inténtalo de nuevo en un momento.",
         "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "mismatch": "Las dos contraseñas son diferentes.",
+        "weak": "Usa 12 caracteres o más, diferente de la contraseña que recibiste.",
         "notConfirmed": "Usuario no confirmado. Revisa tu correo."
       },
       "success": "¡Inicio de sesión correcto!"
@@ -1301,12 +1341,22 @@ export const translations: Translations = {
       "continueWithApple": "Continuer avec Apple",
       "noAccount": "Vous n'avez pas de compte?",
       "createAccount": "Créer un compte",
+      "first": {
+        "title": "Choisissez votre mot de passe",
+        "text": "Première connexion : le mot de passe reçu ne sert qu'une fois. Choisissez-en un que vous seul connaissez, de 12 caractères ou plus.",
+        "new": "Nouveau mot de passe",
+        "repeat": "Répétez le nouveau mot de passe",
+        "save": "Enregistrer et entrer",
+        "saving": "Enregistrement..."
+      },
       "errors": {
         "loginNotFound": "Login non trouvé",
         "accessDenied": "Accès non autorisé",
         "invalid": "Identifiant ou mot de passe incorrect",
         "unavailable": "La connexion est indisponible pour le moment. Réessayez dans un instant.",
         "tooMany": "Trop de tentatives. Attendez une minute et réessayez.",
+        "mismatch": "Les deux mots de passe sont différents.",
+        "weak": "Utilisez 12 caractères ou plus, différents du mot de passe reçu.",
         "notConfirmed": "Utilisateur non confirmé. Vérifiez votre e-mail."
       },
       "success": "Connexion réussie !"
@@ -1621,12 +1671,22 @@ export const translations: Translations = {
       "continueWithApple": "Mit Apple fortfahren",
       "noAccount": "Noch kein Konto?",
       "createAccount": "Konto erstellen",
+      "first": {
+        "title": "Lege dein Passwort fest",
+        "text": "Erste Anmeldung: Das erhaltene Passwort gilt nur einmal. Wähle eines mit mindestens 12 Zeichen, das nur du kennst.",
+        "new": "Neues Passwort",
+        "repeat": "Neues Passwort wiederholen",
+        "save": "Speichern und einloggen",
+        "saving": "Speichern..."
+      },
       "errors": {
         "loginNotFound": "Login nicht gefunden",
         "accessDenied": "Zugriff nicht erlaubt",
         "invalid": "Benutzername oder Passwort falsch",
         "unavailable": "Die Anmeldung ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
         "tooMany": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
+        "mismatch": "Die beiden Passwörter sind verschieden.",
+        "weak": "Verwende mindestens 12 Zeichen und nicht das erhaltene Passwort.",
         "notConfirmed": "Benutzer nicht bestätigt. Bitte prüfen Sie Ihre E-Mails."
       },
       "success": "Anmeldung erfolgreich!"
@@ -1941,12 +2001,22 @@ export const translations: Translations = {
       "continueWithApple": "使用Apple继续",
       "noAccount": "还没有账户？",
       "createAccount": "创建账户",
+      "first": {
+        "title": "设置您的密码",
+        "text": "首次登录：您收到的密码只能使用一次。请设置一个只有您知道的密码，至少12个字符。",
+        "new": "新密码",
+        "repeat": "再次输入新密码",
+        "save": "保存并登录",
+        "saving": "保存中..."
+      },
       "errors": {
         "loginNotFound": "登录不存在",
         "accessDenied": "访问被拒绝",
         "invalid": "用户名或密码不正确",
         "unavailable": "登录暂时不可用，请稍后再试。",
         "tooMany": "尝试次数过多，请一分钟后再试。",
+        "mismatch": "两次输入的密码不一致。",
+        "weak": "请使用至少12个字符，且不同于您收到的密码。",
         "notConfirmed": "用户未确认，请检查您的邮箱。"
       },
       "success": "登录成功！"
@@ -2261,12 +2331,22 @@ export const translations: Translations = {
       "continueWithApple": "Appleで続行",
       "noAccount": "アカウントをお持ちでない方",
       "createAccount": "アカウント作成",
+      "first": {
+        "title": "パスワードを設定",
+        "text": "初回サインイン：受け取ったパスワードは一度しか使えません。自分だけが知る12文字以上のパスワードを設定してください。",
+        "new": "新しいパスワード",
+        "repeat": "新しいパスワード（確認）",
+        "save": "保存してサインイン",
+        "saving": "保存中..."
+      },
       "errors": {
         "loginNotFound": "ログインが見つかりません",
         "accessDenied": "アクセスが許可されていません",
         "invalid": "ユーザー名またはパスワードが正しくありません",
         "unavailable": "現在ログインできません。しばらくしてからもう一度お試しください。",
         "tooMany": "試行回数が多すぎます。1分後にもう一度お試しください。",
+        "mismatch": "2つのパスワードが一致しません。",
+        "weak": "受け取ったものとは別の、12文字以上のパスワードを使ってください。",
         "notConfirmed": "ユーザーが未確認です。メールをご確認ください。"
       },
       "success": "ログインしました！"

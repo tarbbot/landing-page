@@ -46,12 +46,13 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 
 ### Acesso ao dashboard
 
-1. `npm run access:user -- <usuario>` pede a senha e devolve `usuario:salt:hash`. Para várias pessoas, separe as entradas por espaço.
-2. Netlify, site da landing: `DASHBOARD_USERS` com as entradas e `SESSION_SECRET` (`openssl rand -hex 32`).
-3. Netlify, site do dashboard: `SESSION_SECRET` com o mesmo valor.
-4. Variável nova ou alterada só vale depois de um novo deploy. Sem elas, ninguém entra.
+1. `NETLIFY_AUTH_TOKEN=... NETLIFY_SITE_ID=... npm run access:user -- <email>` cria o acesso e mostra a senha inicial uma única vez. `--reset` dá uma nova a quem esqueceu, `--remove` tira o acesso. Vale na hora, sem deploy.
+2. A senha inicial não abre o dashboard: no primeiro login o painel pede uma nova (`/api/password`), e a inicial deixa de valer.
+3. As pessoas ficam no Netlify Blobs do site da landing, em `dashboard-users`, só com o hash (scrypt com sal próprio). Não há como ler a senha a partir dele.
+4. `SESSION_SECRET` (`openssl rand -hex 32`) tem o mesmo valor nos dois sites da Netlify. Alterada, só vale depois de um novo deploy.
+5. `DASHBOARD_USERS` guarda os acessos anteriores a isso e continua valendo.
 
-A sessão dura 8 horas. Tirar uma pessoa da lista impede novos logins, mas a sessão aberta segue até vencer; trocar `SESSION_SECRET` nos dois sites encerra todas.
+A sessão dura 8 horas. Tirar o acesso de uma pessoa impede novos logins, mas a sessão aberta segue até vencer; trocar `SESSION_SECRET` nos dois sites encerra todas.
 
 ## Pendências abertas
 
