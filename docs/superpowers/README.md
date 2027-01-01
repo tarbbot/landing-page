@@ -44,6 +44,7 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-31:** página `/dashboard-selector` removida: abria `localhost` em produção.
 - **2026-12-31:** botões do Google e da Apple ficam no login, ligados ao Cognito, porque há planos para ele. Tinham saído por engano na entrega anterior. A Apple antes era simulada; agora usa o mesmo caminho do Google. Entrar pelo Cognito ainda não abre o dashboard.
 
+- **2027-01-01:** cada pessoa troca a própria senha e encerra os outros aparelhos em Meu Perfil, no dashboard (`/api/me`), sem depender de um admin.
 - **2027-01-01:** pessoas têm perfil (admin ou membro), e o acesso é gerenciado na página Usuários do dashboard. Para desativar valer na hora, o dashboard pergunta a `/api/session` se a sessão ainda conta, em vez de confiar só na assinatura do cookie.
 
 ### Acesso ao dashboard

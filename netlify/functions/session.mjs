@@ -11,7 +11,7 @@ export const handle = async (req, store, activity) => {
   try {
     if (req.method === 'DELETE') {
       const session = readSession(req, key);
-      if (session) await ended(activity, session.user, 'logout', session.id);
+      if (session) await ended(activity, session.user, 'logout', { id: session.id });
       return reply(200, {});
     }
     const who = await authorise(req, store, key);

@@ -1,6 +1,6 @@
 import { getStore } from '@netlify/blobs';
-import { STORE, authorise, initialPassword, isJson, isName, listedNames, record, reply, secret, update } from '../lib/access.mjs';
-import { ACTIVITY, ended, logged, readActivity, readLog } from '../lib/activity.mjs';
+import { STORE, initialPassword, isJson, isName, listedNames, record, reply, secret, update } from '../lib/access.mjs';
+import { ACTIVITY, ended, logged, readActivity, readLog, whoIs } from '../lib/activity.mjs';
 
 // The people who can open the dashboard, for administrators only. The dashboard reaches it through its own address
 // (tbot-dashboard, netlify/edge-functions/users.js).
@@ -55,7 +55,7 @@ export const handle = async (req, store, activity) => {
   const key = secret();
   if (!key) return reply(503, { error: 'unavailable' });
   try {
-    const who = await authorise(req, store, key);
+    const who = await whoIs(req, store, activity, key);
     if (!who) return reply(401, { error: 'session' });
     if (who.role !== 'admin') return reply(403, { error: 'admin' });
     if (req.method === 'GET') return reply(200, { now: Date.now(), people: await everyone(store, activity), log: await readLog(activity) });
