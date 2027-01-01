@@ -8,6 +8,7 @@ import { device } from '../netlify/lib/activity.mjs';
 import { handle as login } from '../netlify/functions/login.mjs';
 import { handle as setPassword } from '../netlify/functions/password.mjs';
 import { handle as session } from '../netlify/functions/session.mjs';
+import { handle as me } from '../netlify/functions/me.mjs';
 import { handle as users } from '../netlify/functions/users.mjs';
 
 const SECRET = 'test-secret-test-secret-test-secret!';
@@ -42,6 +43,10 @@ const act = async (cookie, body, headers = json) => {
 const list = async (cookie) => {
   const res = await users(new Request('https://znit.io/api/users', { headers: { cookie } }), store, activity);
   return { status: res.status, text: await res.clone().text(), ...(await res.json()) };
+};
+const mine = async (cookie, body, headers = json) => {
+  const res = await me(new Request('https://znit.io/api/me', body ? { method: 'POST', headers: { ...headers, cookie }, body: JSON.stringify(body) } : { headers: { cookie } }), store, activity);
+  return [res.status, await res.json()];
 };
 const person = async (cookie, name) => (await list(cookie)).people.find((p) => p.user === name);
 
@@ -215,4 +220,60 @@ test('the device is told by name only', () => {
   assert.equal(device('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit Version/17 Mobile Safari/604'), 'Safari, iPhone');
   assert.equal(device('Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537 Edg/130'), 'Edge, Windows');
   assert.equal(device(null), null);
+});
+
+test('each one sees only their own account, and which session is this one', async () => {
+  const first = await signIn(ana);
+  mock.timers.tick(MIN);
+  const second = await signIn(ana);
+  const [status, a] = await mine(second);
+  assert.deepEqual([status, a.user, a.role, a.sessions.map((s) => s.here)], [200, ana, 'member', [true, false]]);
+  assert.ok(!JSON.stringify(a).includes(records[ana].hash) && !('id' in a.sessions[0]));
+  assert.equal((await mine(''))[0], 401);
+  await ask(first, 'DELETE');
+  assert.equal((await mine(first))[0], 401);
+});
+
+test('someone changes their own password: the current one is asked, and the other devices leave', async () => {
+  const other = await signIn(ana);
+  const cookie = await signIn(ana);
+  const change = (password, newPassword) => mine(cookie, { action: 'password', password, newPassword });
+  assert.deepEqual(await change('wrong', 'ana chose another'), [403, { error: 'wrong' }]);
+  assert.deepEqual(await change(PASS[ana], 'short'), [422, { error: 'weak' }]);
+  assert.deepEqual(await change(PASS[ana], PASS[ana]), [422, { error: 'weak' }]);
+  assert.equal((await ask(other))[0], 200);
+  assert.equal((await change(PASS[ana], 'ana chose another'))[0], 200);
+  assert.deepEqual([(await ask(cookie))[0], (await ask(other))[0]], [200, 401]);
+  assert.deepEqual([(await enter(ana)).status, (await enter(ana, 'ana chose another')).status], [401, 200]);
+});
+
+test('the role stays when the password changes', async () => {
+  const admin = await signIn(boss);
+  await mine(admin, { action: 'password', password: PASS[boss], newPassword: 'the boss has another' });
+  assert.equal((await list(admin)).status, 200);
+});
+
+test('after ten wrong tries the current password is not checked for a while', async () => {
+  const cookie = await signIn(ana);
+  const change = (password) => mine(cookie, { action: 'password', password, newPassword: 'ana chose another' });
+  for (let i = 0; i < 10; i++) await change('wrong');
+  assert.deepEqual(await change(PASS[ana]), [429, { error: 'tooMany' }]);
+  mock.timers.tick(16 * MIN);
+  assert.equal((await change(PASS[ana]))[0], 200);
+});
+
+test('leaving the other devices keeps this one', async () => {
+  const other = await signIn(ana);
+  const cookie = await signIn(ana);
+  assert.equal((await mine(cookie, { action: 'signout' }, { 'content-type': 'text/plain' }))[0], 415);
+  assert.equal((await mine(cookie, { action: 'promote' }))[0], 422);
+  assert.equal((await mine(cookie, { action: 'signout' }))[0], 200);
+  assert.deepEqual([(await ask(cookie))[0], (await ask(other))[0]], [200, 401]);
+  assert.equal((await mine(cookie))[1].sessions[1].how, 'self');
+});
+
+test('an administrator who signed out cannot be impersonated with the old cookie', async () => {
+  const admin = await signIn(boss);
+  await ask(admin, 'DELETE');
+  assert.equal((await list(admin)).status, 401);
 });

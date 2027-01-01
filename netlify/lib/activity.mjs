@@ -2,9 +2,10 @@
 //   <e-mail>  { sessions: [{ id, start, seen, active, end, how, device }], count, fails, failedAt }
 //   #log      { rows: [{ at, by, action, user }] }
 // `seen` is the last sign of use and `active` the time (ms) the dashboard was in front of the person. `end` exists only
-// when the session was ended, by leaving ('logout') or by an administrator ('revoked'); closing the tab leaves none.
+// when the session was ended, by leaving ('logout'), by an administrator ('revoked') or by the person from another
+// device ('self'); closing the tab leaves none.
 import { randomUUID } from 'node:crypto';
-import { HOURS, update } from './access.mjs';
+import { HOURS, authorise, update } from './access.mjs';
 
 export const ACTIVITY = 'dashboard-activity';
 const LOG = '#log'; // no e-mail starts like this
@@ -55,15 +56,21 @@ export const touched = async (store, { user, id, start }, agent) => {
   return open;
 };
 
-/** Ends one session, or with no id every one that could still be used. One ended by an administrator lasted until the
- *  person last used it; those that expired on their own are left as they are. */
-export const ended = (store, user, how, id) =>
+/** Ends one session, or with no id every one that could still be used. One ended from elsewhere lasted
+ *  until it was last used; those that expired on their own, and the one in `except`, are left as they are. */
+export const ended = (store, user, how, { id, except } = {}) =>
   update(store, user, (a) => {
     const now = Date.now();
-    const hit = (s) => !s.end && (id ? s.id === id : s.start > now - HOURS * 3600_000);
+    const hit = (s) => !s.end && s.id !== except && (id ? s.id === id : s.start > now - HOURS * 3600_000);
     if (!a?.sessions?.some(hit)) return null;
-    return { ...a, sessions: a.sessions.map((s) => (hit(s) ? { ...s, end: how === 'revoked' ? s.seen : now, how, active: s.active + (how === 'logout' && now - s.seen <= GAP ? now - s.seen : 0) } : s)) };
+    return { ...a, sessions: a.sessions.map((s) => (hit(s) ? { ...s, end: how === 'logout' ? now : s.seen, how, active: s.active + (how === 'logout' && now - s.seen <= GAP ? now - s.seen : 0) } : s)) };
   });
+
+/** As `authorise`, and the session was not ended either. For what changes something or tells about people. */
+export const whoIs = async (req, store, activity, key) => {
+  const who = await authorise(req, store, key);
+  return who && !(await readActivity(activity, who.user)).sessions.find((s) => s.id === who.id)?.end ? who : null;
+};
 
 export const logged = (store, by, action, user) => update(store, LOG, (l) => ({ rows: [{ at: Date.now(), by, action, user }, ...(l?.rows || [])].slice(0, KEEP) }));
 export const readLog = async (store) => (await store.get(LOG, { type: 'json', consistency: 'strong' }))?.rows || [];
