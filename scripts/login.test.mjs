@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { beforeEach, test } from 'node:test';
+import { fakeStore } from './blobs.fake.mjs';
 import { hash, record } from '../netlify/lib/access.mjs';
 import { handle as login } from '../netlify/functions/login.mjs';
 import { handle as setPassword } from '../netlify/functions/password.mjs';
@@ -10,24 +11,16 @@ const SECRET = 'test-secret-test-secret-test-secret!';
 const request = (body, url, type) =>
   new Request(url, { method: 'POST', headers: { 'Content-Type': type }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
-// Netlify Blobs, as far as the functions use it
-let kept;
-let n = 0;
-const store = {
-  getWithMetadata: async (k) => (kept.has(k) ? { data: JSON.parse(kept.get(k).text), etag: kept.get(k).etag } : null),
-  setJSON: async (k, v, { onlyIfMatch }) => {
-    if (kept.get(k)?.etag !== onlyIfMatch) return { modified: false };
-    kept.set(k, { text: JSON.stringify(v), etag: `e${++n}` });
-    return { modified: true };
-  },
-};
-const post = (body, url = 'https://znit.io/api/login', type = 'application/json') => login(request(body, url, type), store);
-const change = (body, type = 'application/json') => setPassword(request(body, 'https://znit.io/api/password', type), store);
+let kept, activity, store;
+const post = (body, url = 'https://znit.io/api/login', type = 'application/json') => login(request(body, url, type), store, activity, (work) => work());
+const change = (body, type = 'application/json') => setPassword(request(body, 'https://znit.io/api/password', type), store, activity);
 const INITIAL = 'abcd-efgh-jkmn-pqrs';
 const OWN = 'only i know this';
 
 beforeEach(async () => {
-  kept = new Map([['new@znit.io', { text: JSON.stringify(await record(INITIAL, true)), etag: 'e0' }]]);
+  store = fakeStore({ 'new@znit.io': { ...(await record(INITIAL, true)), role: 'admin' } });
+  activity = fakeStore();
+  kept = store.kept;
   process.env.SESSION_SECRET = SECRET;
   process.env.DASHBOARD_USERS = `Ana:aa11:${hash('correct horse 1', 'aa11').toString('hex')}, bob:bb22:${hash('another pass 2', 'bb22').toString('hex')}`;
 });
@@ -37,11 +30,11 @@ test('the right password gets a signed cookie for znit.io and its subdomains', a
   assert.equal(res.status, 200);
   const [session, name] = res.headers.getSetCookie();
   for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Domain=znit.io', 'Max-Age=28800']) assert.ok(session.includes(part), part);
-  assert.ok(name.startsWith('znit_user=Ana;') && !name.includes('HttpOnly'));
+  assert.ok(name.startsWith('znit_user=ana;') && !name.includes('HttpOnly'));
   const [payload, sig] = session.split(';')[0].slice('znit_session='.length).split('.');
   assert.equal(sig, createHmac('sha256', SECRET).update(payload).digest('base64url'));
   const { u, exp } = JSON.parse(Buffer.from(payload, 'base64url'));
-  assert.equal(u, 'Ana');
+  assert.equal(u, 'ana');
   assert.ok(Math.abs(exp - Date.now() / 1000 - 28800) < 5);
 });
 
@@ -102,7 +95,7 @@ test('the chosen password signs in, and the initial one stops working', async ()
 test('no password is kept, and equal passwords leave different records', async () => {
   await change({ user: 'new@znit.io', password: INITIAL, newPassword: OWN });
   const { text } = kept.get('new@znit.io');
-  assert.deepEqual(Object.keys(JSON.parse(text)), ['salt', 'hash', 'first']);
+  assert.deepEqual(Object.keys(JSON.parse(text)), ['salt', 'hash', 'first', 'role', 'passwordAt']); // the role stays
   assert.ok(!text.includes(OWN) && !text.includes(INITIAL));
   assert.notEqual((await record(OWN, false)).hash, JSON.parse(text).hash);
 });
@@ -130,5 +123,5 @@ test('of two first sign-ins at once only one sets the password', async () => {
 
 test('when the store does not answer nobody gets in', async () => {
   const down = { getWithMetadata: async () => { throw new Error('down'); } };
-  assert.equal((await login(request({ user: 'ana', password: 'correct horse 1' }, 'https://znit.io/api/login', 'application/json'), down)).status, 503);
+  assert.equal((await login(request({ user: 'ana', password: 'correct horse 1' }, 'https://znit.io/api/login', 'application/json'), down, activity, () => {})).status, 503);
 });
