@@ -44,15 +44,21 @@ Cada entrega tem uma spec (o quê e por quê) e um plano (como, em tarefas). As 
 - **2026-12-31:** página `/dashboard-selector` removida: abria `localhost` em produção.
 - **2026-12-31:** botões do Google e da Apple ficam no login, ligados ao Cognito, porque há planos para ele. Tinham saído por engano na entrega anterior. A Apple antes era simulada; agora usa o mesmo caminho do Google. Entrar pelo Cognito ainda não abre o dashboard.
 
+- **2027-01-01:** pessoas têm perfil (admin ou membro), e o acesso é gerenciado na página Usuários do dashboard. Para desativar valer na hora, o dashboard pergunta a `/api/session` se a sessão ainda conta, em vez de confiar só na assinatura do cookie.
+
 ### Acesso ao dashboard
 
-1. `NETLIFY_AUTH_TOKEN=... NETLIFY_SITE_ID=... npm run access:user -- <email>` cria o acesso e mostra a senha inicial uma única vez. `--reset` dá uma nova a quem esqueceu, `--remove` tira o acesso. Vale na hora, sem deploy.
+O dia a dia é na página **Usuários** do dashboard, visível para admins: criar, gerar nova senha, desativar, remover (dá para restaurar), mudar o perfil, encerrar sessões e ver logins. O comando abaixo serve para o primeiro admin ou se nenhum conseguir entrar.
+
+1. `NETLIFY_AUTH_TOKEN=... NETLIFY_SITE_ID=... npm run access:user -- <email>` cria o acesso e mostra a senha inicial uma única vez. `--reset` dá uma nova a quem esqueceu, `--remove` apaga de vez, `--admin` e `--member` definem o perfil. Vale na hora, sem deploy.
 2. A senha inicial não abre o dashboard: no primeiro login o painel pede uma nova (`/api/password`), e a inicial deixa de valer.
 3. As pessoas ficam no Netlify Blobs do site da landing, em `dashboard-users`, só com o hash (scrypt com sal próprio). Não há como ler a senha a partir dele.
 4. `SESSION_SECRET` (`openssl rand -hex 32`) tem o mesmo valor nos dois sites da Netlify. Alterada, só vale depois de um novo deploy.
 5. `DASHBOARD_USERS` guarda os acessos anteriores a isso e continua valendo.
 
-A sessão dura 8 horas. Tirar o acesso de uma pessoa impede novos logins, mas a sessão aberta segue até vencer; trocar `SESSION_SECRET` nos dois sites encerra todas.
+6. Logins, saídas e ações dos admins ficam no Netlify Blobs, em `dashboard-activity`: até 200 sessões por pessoa, com navegador e sistema, sem IP. Quem fecha a aba sem sair não gera logout; vale o último momento de uso.
+
+A sessão dura 8 horas. Desativar, remover, gerar nova senha ou encerrar sessões derruba a sessão aberta em até um minuto. Apagar pelo comando também. Trocar `SESSION_SECRET` nos dois sites encerra todas.
 
 ## Pendências abertas
 

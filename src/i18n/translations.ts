@@ -34,6 +34,7 @@ export const translations: Translations = {
         "invalid": "Incorrect username or password",
         "unavailable": "Login is unavailable right now. Try again in a moment.",
         "tooMany": "Too many attempts. Wait a minute and try again.",
+        "disabled": "Your access is deactivated. Talk to an administrator.",
         "mismatch": "The two passwords are different.",
         "weak": "Use 12 characters or more, different from the password you received.",
         "notConfirmed": "User not confirmed. Please check your email."
@@ -364,6 +365,7 @@ export const translations: Translations = {
         "invalid": "Incorrect username or password",
         "unavailable": "Login is unavailable right now. Try again in a moment.",
         "tooMany": "Too many attempts. Wait a minute and try again.",
+        "disabled": "Your access is deactivated. Talk to an administrator.",
         "mismatch": "The two passwords are different.",
         "weak": "Use 12 characters or more, different from the password you received.",
         "notConfirmed": "User not confirmed. Please check your email."
@@ -694,6 +696,7 @@ export const translations: Translations = {
         "invalid": "Usuário ou senha incorretos",
         "unavailable": "O login está indisponível agora. Tente de novo em instantes.",
         "tooMany": "Muitas tentativas. Espere um minuto e tente de novo.",
+        "disabled": "Seu acesso está desativado. Fale com um administrador.",
         "mismatch": "As duas senhas estão diferentes.",
         "weak": "Use 12 caracteres ou mais, diferente da senha que você recebeu.",
         "notConfirmed": "Usuário não confirmado. Verifique seu e-mail."
@@ -1025,6 +1028,7 @@ export const translations: Translations = {
         "invalid": "Usuario o contraseña incorrectos",
         "unavailable": "El inicio de sesión no está disponible ahora. Inténtalo de nuevo en un momento.",
         "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+        "disabled": "Tu acceso está desactivado. Habla con un administrador.",
         "mismatch": "Las dos contraseñas son diferentes.",
         "weak": "Usa 12 caracteres o más, diferente de la contraseña que recibiste.",
         "notConfirmed": "Usuario no confirmado. Revisa tu correo."
@@ -1355,6 +1359,7 @@ export const translations: Translations = {
         "invalid": "Identifiant ou mot de passe incorrect",
         "unavailable": "La connexion est indisponible pour le moment. Réessayez dans un instant.",
         "tooMany": "Trop de tentatives. Attendez une minute et réessayez.",
+        "disabled": "Votre accès est désactivé. Contactez un administrateur.",
         "mismatch": "Les deux mots de passe sont différents.",
         "weak": "Utilisez 12 caractères ou plus, différents du mot de passe reçu.",
         "notConfirmed": "Utilisateur non confirmé. Vérifiez votre e-mail."
@@ -1685,6 +1690,7 @@ export const translations: Translations = {
         "invalid": "Benutzername oder Passwort falsch",
         "unavailable": "Die Anmeldung ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
         "tooMany": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
+        "disabled": "Dein Zugang ist deaktiviert. Wende dich an einen Administrator.",
         "mismatch": "Die beiden Passwörter sind verschieden.",
         "weak": "Verwende mindestens 12 Zeichen und nicht das erhaltene Passwort.",
         "notConfirmed": "Benutzer nicht bestätigt. Bitte prüfen Sie Ihre E-Mails."
@@ -2015,6 +2021,7 @@ export const translations: Translations = {
         "invalid": "用户名或密码不正确",
         "unavailable": "登录暂时不可用，请稍后再试。",
         "tooMany": "尝试次数过多，请一分钟后再试。",
+        "disabled": "你的访问权限已停用，请联系管理员。",
         "mismatch": "两次输入的密码不一致。",
         "weak": "请使用至少12个字符，且不同于您收到的密码。",
         "notConfirmed": "用户未确认，请检查您的邮箱。"
@@ -2345,6 +2352,7 @@ export const translations: Translations = {
         "invalid": "ユーザー名またはパスワードが正しくありません",
         "unavailable": "現在ログインできません。しばらくしてからもう一度お試しください。",
         "tooMany": "試行回数が多すぎます。1分後にもう一度お試しください。",
+        "disabled": "アクセスが無効になっています。管理者にお問い合わせください。",
         "mismatch": "2つのパスワードが一致しません。",
         "weak": "受け取ったものとは別の、12文字以上のパスワードを使ってください。",
         "notConfirmed": "ユーザーが未確認です。メールをご確認ください。"

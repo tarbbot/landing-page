@@ -200,6 +200,7 @@ const Navigation: React.FC = () => {
         return;
       }
       if (res.status === 401) error = 'invalid';
+      if (res.status === 423) error = 'disabled';
       if (res.status === 429) error = 'tooMany';
     } catch {
       // offline, or the function did not answer: unavailable
